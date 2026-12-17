@@ -11,6 +11,7 @@ Layout  The picture fills the top and is not covered by panels. Top left are the
       hollow dots are the frozen attack, solid dots are the attack reacting, the vertical line is the current shot probability), and the right one is the selected defender.
       The receiver table pops up from the right column, and the method and layers slide out from the right. All blocks are opaque with square corners, no frosted glass and no shadows.
       On desktop the headline keeps three lines and the line under the reach slider two, so the lower third keeps its height and the picture does not jump.
+      On desktop the full page can fold the lower third away with the button at the right end of the playback bar (remembered in localStorage, acup_lower_off).
 Names  The two plans are called the static plan and the robust plan everywhere on the page, as in the README and the video.
 Colour  Black and white, plus one signal magenta used only for the robust plan and its position R. Player badges use real kit colours. The tactics board is black lines on white paper.
 Load order  fpmath.js, engine.js, i18n.js, app.js (defines the global ACUP, then loads the files under data/ on demand), and last view3d.js (which imports three.js dynamically).
@@ -394,7 +395,12 @@ Usage  double click, or open web/index.html
   .mobilecams, #phoneCtl { display: none; }
 
   /* ---------- playback bar ---------- */
-  .timeline { flex: none; height: var(--tl-h); background: var(--ink); color: var(--paper); display: grid; grid-template-columns: auto auto auto 1fr auto auto; gap: 14px; align-items: center; padding: 0 14px; z-index: 3; }
+  .timeline { flex: none; height: var(--tl-h); background: var(--ink); color: var(--paper); display: grid; grid-template-columns: auto auto auto 1fr auto auto auto; gap: 14px; align-items: center; padding: 0 14px; z-index: 3; }
+  /* the full page can fold the lower third away to give the picture the whole height above the transport bar; the button stays at the bar's right end */
+  #lowerBtn { display: none; align-items: center; gap: 6px; height: 28px; padding: 0 9px 0 10px; border: 1px solid rgba(255,255,255,.5); font-weight: 600; font-size: 14px; white-space: nowrap; }
+  #lowerBtn:hover { border-color: var(--paper); } #lowerBtn svg { width: 11px; height: 11px; transition: transform .2s; }
+  body.lowerOff #lowerBtn svg { transform: rotate(180deg); }
+  @media (min-width: 981px) { body:not(.play):not(.simple) #lowerBtn { display: inline-flex; } body.lowerOff:not(.play):not(.simple) #lower { display: none; } }
   #play { width: 26px; height: 30px; display: inline-flex; align-items: center; justify-content: center; }
   #play svg { width: 14px; height: 14px; fill: var(--paper); }
   #toKey { display: inline-flex; align-items: center; font-size: 14px; font-weight: 600; white-space: nowrap; }
@@ -881,6 +887,7 @@ Usage  double click, or open web/index.html
   <div class="track"><div class="marks" id="marks"></div><input type="range" id="slider" min="0" max="90" step="1" value="60"></div>
   <select id="speed"><option value="0.25">¼×</option><option value="0.5">½×</option><option value="1" selected>1×</option></select>
   <span id="clock" class="num"></span>
+  <button id="lowerBtn" aria-controls="lower" aria-expanded="true"><span class="lbl">Hide data</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4.2l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
 </div>
 <div id="phoneCtl">
   <div class="mobilecams">

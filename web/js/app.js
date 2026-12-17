@@ -37,7 +37,7 @@ addSelfcheck. All the analysis runs in the browser with ENGINE (js/engine.js, wi
   Self-check  Recomputes in the browser, bit for bit, the Python reference values in selfcheck.js. The result is written in the panel and in window.__acup.check.
              With ?report=<http address> in the URL, the self-check runs automatically after loading and POSTs the result there (tests/web/browser_report.py uses it to test real Safari and Chrome)
 Language   English, Spanish and Chinese, with the dictionary in js/i18n.js and L() returning the current language. applyLang() replaces static text by data-i18n, and sentences with numbers call the functions in the dictionary.
-             The language comes from ?lang=, acup_lang in localStorage, or the browser language, and defaults to English
+             The language comes from ?lang=, then acup_lang in localStorage (the visitor's own choice), and is English otherwise
 Coordinates  Data are in the SkillCorner fixed pitch frame (metres, origin at the centre). For display they are multiplied by sgn of this pass, so the attack always goes from left to right, and 3D does the same.
 Colour  Within one clip the colours of the attack (the team on the ball at the release) and the defence do not change. They do not swap when possession changes, and the live danger is no longer computed then, nor after a shot.
 
@@ -259,10 +259,9 @@ window.ACUP = (() => {
   const isPhone = () => window.innerWidth <= 980;
 
   // ---------- language ----------
-  function pickLang() {
+  function pickLang() {   // ?lang= first, then the visitor's own choice in the menu, otherwise English whatever the browser's language
     const q = new URLSearchParams(location.search).get('lang');
     let l = q; try { l = l || localStorage.getItem('acup_lang'); } catch (e) { }
-    l = l || (navigator.language || 'en').slice(0, 2);
     return I18N[l] ? l : 'en';
   }
   function applyLang() {
@@ -271,7 +270,7 @@ window.ACUP = (() => {
     if (!document.title.includes(' · ')) document.title = T.title;
     document.querySelectorAll('[data-i18n]').forEach(el => { const v = T[el.dataset.i18n]; if (typeof v === 'string') el.textContent = v; });
     document.querySelectorAll('[data-i18n-title]').forEach(el => { const v = T[el.dataset.i18nTitle]; if (typeof v === 'string') el.title = v; });
-    $('langSel').value = st.lang; moreLabel();
+    $('langSel').value = st.lang; moreLabel(); lowerApply();
     if (st.lang === 'zh' && !document.getElementById('zhFont')) {
       const l = document.createElement('link'); l.id = 'zhFont'; l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@500;700;900&display=swap'; document.head.appendChild(l);
     }
@@ -287,6 +286,13 @@ window.ACUP = (() => {
     fillCamSel();
     if (st.pass) { fillScenes(); $('sceneSel').value = st.ev; sceneText(); story(); buildMarks(); parityBadge(); st.dirty = st.panelDirty = true; }
     segThumbs();
+  }
+  // the lower third folds away on the full page (the button at the right end of the transport bar); the choice is kept in the browser
+  let lowerOff = false; try { lowerOff = localStorage.getItem('acup_lower_off') === '1'; } catch (e) { }
+  function lowerApply() {
+    const T = L(), b = $('lowerBtn');
+    document.body.classList.toggle('lowerOff', lowerOff);
+    b.setAttribute('aria-expanded', String(!lowerOff)); b.title = T.lowerTitle; b.querySelector('.lbl').textContent = lowerOff ? T.lowerShow : T.lowerHide;
   }
   function setLang(l) {
     if (!I18N[l]) return;
@@ -1877,10 +1883,12 @@ window.ACUP = (() => {
     layoutMarks();
   }
   function layoutMarks() {
-    const placed = [];
+    const placed = [], box = $('marks').getBoundingClientRect();
     for (const d of $('marks').children) {
-      d.classList.remove('dim');
-      const r = d.getBoundingClientRect();
+      d.classList.remove('dim'); d.style.transform = '';
+      let r = d.getBoundingClientRect();
+      const shift = r.left < box.left ? box.left - r.left : r.right > box.right ? box.right - r.right : 0;   // a label at either end of the track stays over the track, clear of the buttons beside it
+      if (shift) { d.style.transform = `translateX(calc(-50% + ${shift}px))`; r = d.getBoundingClientRect(); }
       if (placed.some(q => r.left < q.right + 8 && r.right > q.left - 8)) d.classList.add('dim'); else placed.push(r);
     }
   }
@@ -2872,6 +2880,7 @@ window.ACUP = (() => {
   $('reactOff').onclick = () => setReact(false); $('reactOn').onclick = () => setReact(true);
   // before the visitor has placed the defender, the full page would give away the tool's and the plan's spots, so the first press asks and a second within eight seconds opens it; the button itself says what a second press does
   let moreArm = 0;
+  $('lowerBtn').onclick = () => { lowerOff = !lowerOff; try { localStorage.setItem('acup_lower_off', lowerOff ? '1' : '0'); } catch (e) { } lowerApply(); st.dirty = true; };
   $('moreBtn').onclick = () => { if (st.play) { const P = st.play, T = L(); if (P.phase === 'task' && P.vals.mine == null && Date.now() - moreArm > 8000) { moreArm = Date.now(); $('moreBtn').textContent = window.matchMedia('(max-width: 980px)').matches ? T.btnMoreSureShort : T.btnMoreSure; $('moreBtn').title = T.moreSpoil; setTimeout(() => { if (Date.now() - moreArm >= 7900) moreLabel(); }, 8000); return; } moreArm = 0; exitPlay(true); return; } if (backToPlay()) { setSimple(true); $('playBtn').onclick(); return; } setSimple(!st.simple); };
   $('playNext').onclick = () => { const P = st.play; if (!P) return; if (P.phase === 'done' && performance.now() - (P.doneAt || 0) < 400) return; /* only a double click on Skip is held back; a deliberate click right after the end frame goes through */ if (P.phase !== 'done') { if (['mine', 'stay', 'staticFrozen', 'staticReact', 'robust'].includes(P.phase) && P.vals.mine != null) playSkip(); return; } const nx = roundIdx(P.round).find(j => j > P.i); if (nx != null) enterRound(nx).then(() => playIntro(INTRO_NEXT_MS)); else playFinal(); };
   $('pvMine').onclick = () => { if (st.play) playShow(st.play.kept ? 'stay' : 'mine'); }; $('pvTool').onclick = () => playShow('S'); $('pvPlan').onclick = () => playShow('R');

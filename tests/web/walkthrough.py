@@ -398,6 +398,18 @@ def run():
             step(f'8 topbar fits at {w} px in 3D', tb[0] > 150 and tb[1] > 60 and tb[2] > 50 and tb[3] <= w, tb)
         pg.set_viewport_size(dict(width=1440, height=900)); pg.wait_for_timeout(400)
         pg.click('#mode2d'); pg.wait_for_timeout(300)
+        # the lower third folds away with a real click on the button at the right end of the transport bar; the board takes the height above
+        # the bar, keeps its proportions (one metre is as long across as along), and a second click brings back the same board
+        def fold():
+            return ev(pg, '(() => { const a = window.__acup, s = document.getElementById("stage").getBoundingClientRect(), c = document.getElementById("top"), p0 = a.toPx(0, 0), px = a.toPx(10, 0), py = a.toPx(0, 10), t = document.querySelector(".timeline").getBoundingClientRect(); return { h: s.height, cw: c.width, ch: c.height, sx: Math.hypot(px[0] - p0[0], px[1] - p0[1]), sy: Math.hypot(py[0] - p0[0], py[1] - p0[1]), low: document.getElementById("lower").offsetHeight, tb: t.bottom, exp: document.getElementById("lowerBtn").getAttribute("aria-expanded"), lbl: document.getElementById("lowerBtn").textContent }; })()')
+        def fold_click():
+            bx = pg.locator('#lowerBtn').bounding_box(); pg.mouse.click(bx['x'] + bx['width'] / 2, bx['y'] + bx['height'] / 2); pg.wait_for_timeout(700)
+        f0 = fold(); fold_click(); f1 = fold()
+        step('8 the fold button hides the lower third; the board fills the height above the transport bar and keeps its proportions',
+             f0['low'] > 100 and f1['low'] == 0 and f1['h'] > f0['h'] + 100 and abs(f1['tb'] - 900) < 1.5 and abs(f1['sx'] - f1['sy']) < 1e-6 * f1['sx'] and f1['ch'] > f0['ch'] and f1['exp'] == 'false' and f1['lbl'] != f0['lbl'], (f0, f1))
+        pg.screenshot(path=str(OUT / f'walk_{PREFIX}08_folded.png')); rep['shots'].append(f'walk_{PREFIX}08_folded.png')
+        fold_click(); f2 = fold()
+        step('8 a second click brings the lower third back and the board as it was', f2['low'] == f0['low'] and abs(f2['h'] - f0['h']) < 1 and f2['cw'] == f0['cw'] and f2['ch'] == f0['ch'] and f2['exp'] == 'true' and f2['lbl'] == f0['lbl'], (f0, f2))
         # on a high-density screen (devicePixelRatio 2) the 3D canvas must not exceed the stage, and the passer must be in view
         pg2 = b.new_page(viewport=dict(width=1440, height=900), device_scale_factor=2)
         pg2.goto(URL); pg2.wait_for_function('window.__acup && window.__acup.ready', timeout=60000); pg2.wait_for_timeout(800)

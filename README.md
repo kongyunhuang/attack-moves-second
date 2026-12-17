@@ -2,9 +2,11 @@
 
 <p align="center"><b>Standard positioning advice made a shot more likely than standing still on about 1 pass in 80.<br>Advice that plans for the attackers' reply never did.</b></p>
 
+<p align="center"><b><a href="https://kongyunhuang.github.io/attack-moves-second-page/">Try it in your browser, no install</a></b>. Drag a defender and watch the attack react.</p>
+
 https://github.com/user-attachments/assets/cff8e543-85a5-4c6a-bc4b-7f03e23dcbe0
 
-<p align="center"><sub>How the project fits together, in 43 seconds, no sound. The full story, with voice-over, is our <a href="https://youtu.be/ZdF0hIcs0eg">3-minute video on YouTube</a>.</sub></p>
+<p align="center"><sub>The project in 43 seconds, no sound. The full story, with voice-over, is our <a href="https://youtu.be/ZdF0hIcs0eg">3-minute video on YouTube</a>.</sub></p>
 
 <p align="center">
 <a href="docs/technical_report.pdf"><img src="https://img.shields.io/badge/technical%20report-PDF%2C%2016%20pages-ff6a00?style=for-the-badge&labelColor=0a0b10" alt="Technical report, PDF, 16 pages"></a>
@@ -87,19 +89,20 @@ On average, reply-aware advice keeps defenders closer to the ball and to the pas
 * These are model estimates, not match results.
 * Across different passes the model predicts real shots no better than ball position. So we only use it to compare set-ups for the same pass.
 * The goalkeeper never moves, players are points, and nobody presses the passer.
-* Every number, per-match 95% intervals, the full method and the known issues are in docs/technical_report.pdf.
+* Every number, per-match 95% intervals, the method and known issues are in docs/technical_report.pdf.
 
 ## Tools
 
 Our code calls standard advice the static plan and reply-aware advice the robust plan.
 
+* **[The interactive page](https://kongyunhuang.github.io/attack-moves-second-page/)** runs the engine in your browser, matching Python bit for bit in our parity tests. Pick any final-third pass, drag any outfield defender and watch the attack react. It opens on a short game, in English, Spanish or Chinese.
 * `acup.api.plan` builds both plans for a pass in minutes.
-* `stress_test` checks any defensive set-up in seconds, including positions from the DataBallPy package (docs/API.md).
-* A ready patch for DataBallPy, with tests, adds a reply-aware version of its pitch-control objective, so its optimiser can plan for the reply too (docs/databallpy_reply_aware.patch).
+* `stress_test` checks any defensive set-up in seconds, including DataBallPy's positions (docs/API.md).
+* A patch for DataBallPy, with tests, lets its optimiser plan for the reply too (docs/databallpy_reply_aware.patch).
 
 ## Reproduce it
 
-The first four lines are all a judge needs. In a few minutes they recheck the numbers and rerun the pass from our 3-minute video. The last two are optional, for researchers, and take around 147 hours.
+A judge needs only the first four lines, a few minutes. The last two, for researchers, take around 147 hours.
 
 ```bash
 python3.10 -m venv .venv && source .venv/bin/activate
