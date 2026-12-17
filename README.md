@@ -105,7 +105,7 @@ The first four lines are all a judge needs. In a few minutes they recheck the nu
 python3.10 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt -e .
 python -m acup.verify numbers           # rechecks the numbers, 2 s
-bash scripts/quickstart.sh              # the pass from our video, ~3 minutes
+bash scripts/quickstart.sh              # the pass from our video, a few minutes
 python scripts/download_data.py         # optional, all 20 matches, 3.2 GB
 WORKERS=8 bash scripts/reproduce.sh     # optional, everything, ~147 hours
 ```

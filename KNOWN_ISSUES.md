@@ -41,7 +41,7 @@ Measured on the 3,407 final-third passes of `results/engine` (converged search, 
 
 ## The page
 
-- **A fresh clone has no page data.** `web/data/` holds tracking positions, which the competition rule keeps out of the repository, so the page needs `python -u -m acup.webdata --results results --out web/data` (with `ACUP_FPMATH=pure`, about two minutes) after the results exist; from raw data, `PAGE_ONLY=1 bash scripts/reproduce.sh` builds everything it needs first (about 32 hours, timed on an Apple M4 Pro with 8 processes, the sum of the timed parts). `web/README.md` has the steps.
+- **A fresh clone has no page data.** `web/data/` holds tracking positions, which the competition rule keeps out of the repository, so the page needs `python -u -m acup.webdata --results results --out web/data` (with `ACUP_FPMATH=pure`, about two minutes) after the results exist; from raw data, `PAGE_ONLY=1 bash scripts/reproduce.sh` builds everything it needs first (about 32 hours, timed on an Apple M4 Pro with 8 processes, the sum of the timed parts). `web/README.md` has the steps. The page with all 20 matches also opens directly at https://kongyunhuang.github.io/attack-moves-second-page/.
 
 ## Platforms
 
