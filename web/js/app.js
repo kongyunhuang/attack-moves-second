@@ -289,6 +289,8 @@ window.ACUP = (() => {
   }
   // the lower third folds away on the full page (the button at the right end of the transport bar); the choice is kept in the browser
   let lowerOff = false; try { lowerOff = localStorage.getItem('acup_lower_off') === '1'; } catch (e) { }
+  const lowerHidden = () => lowerOff && !st.simple && !st.play && !isPhone();   // folded and actually hidden (the full page on a desktop)
+  function lowerSet(off) { lowerOff = off; try { localStorage.setItem('acup_lower_off', off ? '1' : '0'); } catch (e) { } lowerApply(); st.dirty = true; }
   function lowerApply() {
     const T = L(), b = $('lowerBtn');
     document.body.classList.toggle('lowerOff', lowerOff);
@@ -375,7 +377,7 @@ window.ACUP = (() => {
     // at the start set things up according to the "attack adjusts" tick, so the numbers in the panel match the picture; the first time the page is opened, the comparison plays once automatically
     stopDemo();
     if (st.play) return;
-    setTimeout(() => { if (st.ev !== ev || st.play) return; if (st.firstDemo) { st.firstDemo = false; playDemo(); } else setSetup('act'); }, 350);
+    setTimeout(() => { if (st.ev !== ev || st.play) return; if (st.firstDemo) { st.firstDemo = false; if (lowerHidden()) setSetup('act'); else playDemo(); } else setSetup('act'); }, 350);   // with the data folded away the walkthrough's rows are out of sight, so it waits until it is asked for
   }
   function sceneText() {
     const P = st.pass, r = P.rec, pa = player(r.passer), ta = player(r.target), T = L();
@@ -2867,7 +2869,7 @@ window.ACUP = (() => {
   $('slider').oninput = () => { if (st.playing) togglePlay(); setFrame(+$('slider').value); };
   $('slider').onchange = blur;
   $('speed').onchange = e => { blur(e); st.speed = +$('speed').value; };
-  $('demo').onclick = () => { if (demoTimer) { stopDemo(); return; } if (!atKey()) setFrame(REL()); playDemo(); };
+  $('demo').onclick = () => { if (demoTimer) { stopDemo(); return; } if (lowerHidden()) lowerSet(false); if (!atKey()) setFrame(REL()); playDemo(); };   // the walkthrough talks about the rows, so it brings them back first
   for (const ev of ['pointerdown', 'keydown', 'wheel']) document.addEventListener(ev, e => { if (demoTimer && !(e.target && e.target.closest && e.target.closest('#demo'))) stopDemo(); }, true);
   // a click on a row moves the defence to that setup; after the first click the hint under the rows has done its job
   const pickRow = w => { if (!atKey()) setFrame(REL()); if (st.single) { const sw = { act: 'stay', S: 'S', R: 'R', FR: 'FR' }[w]; if (sw === 'stay' || st.single[sw]) { if (sw === 'stay') { st.singleSetup = 'stay'; st.replies.clear(); animateTo(new Map(), 650, () => { if (st.react) doReply(); else st.dirty = st.panelDirty = true; }); setupButtons(); st.panelDirty = true; } else placeSingle(sw); } }
@@ -2880,7 +2882,7 @@ window.ACUP = (() => {
   $('reactOff').onclick = () => setReact(false); $('reactOn').onclick = () => setReact(true);
   // before the visitor has placed the defender, the full page would give away the tool's and the plan's spots, so the first press asks and a second within eight seconds opens it; the button itself says what a second press does
   let moreArm = 0;
-  $('lowerBtn').onclick = () => { lowerOff = !lowerOff; try { localStorage.setItem('acup_lower_off', lowerOff ? '1' : '0'); } catch (e) { } lowerApply(); st.dirty = true; };
+  $('lowerBtn').onclick = () => lowerSet(!lowerOff);
   $('moreBtn').onclick = () => { if (st.play) { const P = st.play, T = L(); if (P.phase === 'task' && P.vals.mine == null && Date.now() - moreArm > 8000) { moreArm = Date.now(); $('moreBtn').textContent = window.matchMedia('(max-width: 980px)').matches ? T.btnMoreSureShort : T.btnMoreSure; $('moreBtn').title = T.moreSpoil; setTimeout(() => { if (Date.now() - moreArm >= 7900) moreLabel(); }, 8000); return; } moreArm = 0; exitPlay(true); return; } if (backToPlay()) { setSimple(true); $('playBtn').onclick(); return; } setSimple(!st.simple); };
   $('playNext').onclick = () => { const P = st.play; if (!P) return; if (P.phase === 'done' && performance.now() - (P.doneAt || 0) < 400) return; /* only a double click on Skip is held back; a deliberate click right after the end frame goes through */ if (P.phase !== 'done') { if (['mine', 'stay', 'staticFrozen', 'staticReact', 'robust'].includes(P.phase) && P.vals.mine != null) playSkip(); return; } const nx = roundIdx(P.round).find(j => j > P.i); if (nx != null) enterRound(nx).then(() => playIntro(INTRO_NEXT_MS)); else playFinal(); };
   $('pvMine').onclick = () => { if (st.play) playShow(st.play.kept ? 'stay' : 'mine'); }; $('pvTool').onclick = () => playShow('S'); $('pvPlan').onclick = () => playShow('R');

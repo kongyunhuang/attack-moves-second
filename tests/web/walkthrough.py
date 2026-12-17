@@ -410,6 +410,21 @@ def run():
         pg.screenshot(path=str(OUT / f'walk_{PREFIX}08_folded.png')); rep['shots'].append(f'walk_{PREFIX}08_folded.png')
         fold_click(); f2 = fold()
         step('8 a second click brings the lower third back and the board as it was', f2['low'] == f0['low'] and abs(f2['h'] - f0['h']) < 1 and f2['cw'] == f0['cw'] and f2['ch'] == f0['ch'] and f2['exp'] == 'true' and f2['lbl'] == f0['lbl'], (f0, f2))
+        # with the data folded the opening walkthrough waits: a reload starts none and keeps the fold, and Replay brings the rows back before
+        # its first caption, since the walkthrough talks about them (a page of its own, so the first page's state is not touched)
+        pf = b.new_page(viewport=dict(width=1440, height=900))
+        pf.goto(URL); pf.wait_for_function('window.__acup && window.__acup.ready', timeout=60000); pf.wait_for_timeout(800)
+        bx = pf.locator('#lowerBtn').bounding_box(); pf.mouse.click(bx['x'] + bx['width'] / 2, bx['y'] + bx['height'] / 2); pf.wait_for_timeout(500)
+        pf.goto(URL.replace('&nodemo=1', '')); pf.wait_for_function('window.__acup && window.__acup.ready', timeout=60000); pf.wait_for_timeout(3000)
+        q1 = pf.evaluate('({ demo: !!window.__acup.st.demoHold, sub: document.getElementById("subtitle").classList.contains("show"), low: document.getElementById("lower").offsetHeight, exp: document.getElementById("lowerBtn").getAttribute("aria-expanded"), setup: window.__acup.st.setup })')
+        step('8 with the data folded a reload plays no walkthrough and keeps the fold', not q1['demo'] and not q1['sub'] and q1['low'] == 0 and q1['exp'] == 'false', q1)
+        pf.evaluate('window.__subLow = null; new MutationObserver(() => { if (window.__subLow === null && document.getElementById("subtitle").classList.contains("show")) window.__subLow = document.getElementById("lower").offsetHeight; }).observe(document.getElementById("subtitle"), { attributes: true, attributeFilter: ["class"] })')
+        bx = pf.locator('#demo').bounding_box(); pf.mouse.click(bx['x'] + bx['width'] / 2, bx['y'] + bx['height'] / 2)
+        try: pf.wait_for_function('window.__subLow !== null', timeout=15000)
+        except Exception: pass
+        q2 = pf.evaluate('({ subLow: window.__subLow, low: document.getElementById("lower").offsetHeight, exp: document.getElementById("lowerBtn").getAttribute("aria-expanded"), stored: localStorage.getItem("acup_lower_off"), demo: !!window.__acup.st.demoHold })')
+        step('8 Replay with the data folded unfolds it before the walkthrough\'s first caption', (q2['subLow'] or 0) > 100 and q2['exp'] == 'true' and q2['stored'] == '0' and q2['demo'], q2)
+        pf.close()
         # on a high-density screen (devicePixelRatio 2) the 3D canvas must not exceed the stage, and the passer must be in view
         pg2 = b.new_page(viewport=dict(width=1440, height=900), device_scale_factor=2)
         pg2.goto(URL); pg2.wait_for_function('window.__acup && window.__acup.ready', timeout=60000); pg2.wait_for_timeout(800)

@@ -102,7 +102,7 @@ Our code calls standard advice the static plan and reply-aware advice the robust
 
 ## Reproduce it
 
-A judge needs only the first four lines, a few minutes. The last two, for researchers, take around 147 hours.
+A judge needs only the first four lines, which take a few minutes. The last two, for researchers, take around 147 hours.
 
 ```bash
 python3.10 -m venv .venv && source .venv/bin/activate
