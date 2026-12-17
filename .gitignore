@@ -1,0 +1,30 @@
+# Data is never committed (competition rule). Download it with scripts/download_data.py.
+data/
+results/*
+# the summary numbers and tables are kept (no tracking data in them), everything else under results/ is not
+!results/evidence/
+results/evidence/*
+!results/evidence/numbers.json
+!results/evidence/evidence.md
+# the per-pass danger values behind every quoted number (no positions, no player ids), read by python -m acup.verify
+!results/evidence/per_pass.csv.gz
+!results/evidence/per_pass_meta.json
+# DataBallPy's spots held to the same tests (acup.databallpy_run, README Open-source potential), the summary kept, the per-pass spots not
+!results/databallpy/
+results/databallpy/*
+!results/databallpy/summary.json
+*.jsonl
+*.jsonl.zip
+*.csv
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+.venv/
+*.part
+*.nbi
+*.nbc
+build/
+dist/
+*.egg-info/
+results_*/

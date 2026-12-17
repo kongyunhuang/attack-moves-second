@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "acup"
+version = "0.1.0"
+description = "Defender-first, attacker-responds positioning engine for SkillCorner broadcast tracking data"
+readme = "README.md"
+license = { file = "LICENSE.md" }
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.26,<2.6",
+    "numba>=0.67",
+    "llvmlite>=0.49",
+    "pandas>=2.2",
+    "scipy>=1.13",
+    "scikit-learn>=1.5",
+    "matplotlib>=3.8",
+    "mplsoccer>=1.4",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]   # development only, python -m pytest tests; every test file also runs on its own
+databallpy = ["databallpy>=0.8.1"]   # optional, only for acup.databallpy_adapter (tested with 0.8.1); the results do not need it
+figures = ["playwright>=1.40"]   # optional, only for tools/figure/readme_cards/render.py (the README's figure card) and tools/report/build_report.py (the technical report, which also needs pandoc 3); made with Playwright 1.62 and Chrome 158
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+acup = ["params/*.json", "params/**/*"]

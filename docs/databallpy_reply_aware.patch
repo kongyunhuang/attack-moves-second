@@ -1,0 +1,258 @@
+From 869050a44c9c94c00ada0b93a4351b2b45ff1f45 Mon Sep 17 00:00:00 2001
+From: Kongyun Huang <noreply@example.com>
+Date: Sun, 13 Dec 2026 16:07:09 +0100
+Subject: [PATCH] Add ReplyAwarePitchControlObjective: weighted pitch control
+ after the attackers' best reply
+
+---
+ CHANGELOG.md                          |   1 +
+ databallpy/optimization/objectives.py | 123 +++++++++++++++++++++++++-
+ tests/optimization/test_objectives.py |  78 ++++++++++++++++
+ 3 files changed, 201 insertions(+), 1 deletion(-)
+
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index e0b41f9..ec99303 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -2,6 +2,7 @@
+ 
+ ## Version 0.8
+ ### V0.8.2
++- Added `ReplyAwarePitchControlObjective`, a version of `WeightedPitchControlObjective` scored after the attacking team's best reply: the attackers nearest the ball (or the given ones) each move, in turn, to the point within `reply_radius` metres that most lowers the defending score, so an optimizer such as `SimulatedAnnealing` favours positions that still hold once the attack reacts. With `reply_radius=0` it equals `WeightedPitchControlObjective`
+ - Added `home_oriented`, `away_oriented`, and `out_of_possession_oriented` playing directions to `Game.get_frames()` and `Game.get_event_frame()`, alongside the existing `possession_oriented`; `team_oriented` is now deprecated in favour of `home_oriented`
+ - Deprecated InStat event data (`load_instat_event_data` and `get_game(event_data_provider="instat")`), since InStat Football has been merged into Hudl Wyscout. It will be removed in version 0.10.0 and has no SPADL support
+ - Fixed `Game.save_game()` crashing on id columns mixing string and integer/float values (e.g. Opta MA13/MA2 opaque alphanumeric player IDs alongside legacy numeric or missing-value IDs)
+diff --git a/databallpy/optimization/objectives.py b/databallpy/optimization/objectives.py
+index 4b47870..796d85a 100644
+--- a/databallpy/optimization/objectives.py
++++ b/databallpy/optimization/objectives.py
+@@ -4,7 +4,7 @@ import numpy as np
+ import pandas as pd
+ from scipy.ndimage import zoom
+ 
+-from databallpy.features.pitch_control import get_team_influence
++from databallpy.features.pitch_control import get_player_influence, get_team_influence
+ from databallpy.game import Game
+ from databallpy.optimization.optimization import ObjectiveTerm, ObjectiveType
+ from databallpy.schemas.tracking_data import TrackingData
+@@ -130,3 +130,124 @@ class PressureObjective(ObjectiveTerm):
+             # compute the mean pressure on a player by dividing by number of players being pressed
+             pressure_score += pressure / len(self.players_to_press)
+         return pressure_score
++
++
++class ReplyAwarePitchControlObjective(WeightedPitchControlObjective):
++    """Weighted pitch control scored after the attacking team's best reply.
++
++    :class:`WeightedPitchControlObjective` keeps every attacker where he stands in the
++    initial frame, so an optimizer may place defenders in spots that only work if no
++    attacker reacts. This term lets a few attackers reply to each proposed frame. One
++    after another, each replying attacker moves to the point within ``reply_radius``
++    metres of where he stands that lowers the defending team's score the most, keeping
++    his velocity. The score after that reply is returned, so maximizing it favours
++    defensive positions that still hold once the attack moves. The reply is a single
++    greedy round over the replying attackers, an approximation of their best joint
++    reply. With ``reply_radius=0`` the score equals that of
++    :class:`WeightedPitchControlObjective`.
++
++    The attackers' candidate positions and their influence are computed once from the
++    initial frame, since the optimizer only moves defending players.
++
++    Args:
++        game (Game): The game whose tracking data is being optimized.
++        frame (pd.Series): The initial tracking data frame.
++        replying_players (list[str] | None, optional): Column ids of the attackers that
++            may reply. If None, the ``n_replying`` attackers closest to the ball are
++            used, leaving out the closest one, who is taken to be the ball carrier.
++            Defaults to None.
++        n_replying (int, optional): Number of replying attackers when
++            ``replying_players`` is None. Defaults to 4.
++        reply_radius (float, optional): How far, in metres, a replying attacker may
++            move. Defaults to 3.5, about one second of running.
++        reply_step (float, optional): Spacing, in metres, of the square grid of
++            candidate positions within ``reply_radius``. Defaults to 1.0.
++        xt_array (np.ndarray | None, optional): The expected threat values over the
++            grid. Uses the default open-play xT model if None.
++    """
++
++    def __init__(
++        self,
++        game: Game,
++        frame: pd.Series,
++        replying_players: list[str] | None = None,
++        n_replying: int = 4,
++        reply_radius: float = 3.5,
++        reply_step: float = 1.0,
++        xt_array: np.ndarray | None = None,
++    ):
++        super().__init__(game, frame, xt_array=xt_array)
++        if reply_radius < 0 or reply_step <= 0:
++            raise ValueError("reply_radius must be >= 0 and reply_step must be > 0.")
++        attacking_ids = [
++            col_id
++            for col_id in game.get_column_ids(team=self.attacking_team)
++            if not pd.isnull(frame[f"{col_id}_vx"])
++            and not pd.isnull(frame[f"{col_id}_x"])
++        ]
++        ball = frame[["ball_x", "ball_y"]].values.astype(float)
++        if replying_players is None:
++            by_distance = sorted(
++                attacking_ids,
++                key=lambda col_id: np.linalg.norm(
++                    frame[[f"{col_id}_x", f"{col_id}_y"]].values.astype(float) - ball
++                ),
++            )
++            replying_players = by_distance[1 : 1 + n_replying]
++        else:
++            replying_players = [
++                col_id for col_id in replying_players if col_id in attacking_ids
++            ]
++        self.replying_players = replying_players
++        self.reply_radius = reply_radius
++        self.reply_step = reply_step
++
++        steps = np.arange(-reply_radius, reply_radius + 1e-9, reply_step)
++        offsets = [
++            (dx, dy) for dx in steps for dy in steps if np.hypot(dx, dy) <= reply_radius
++        ]
++        if (0.0, 0.0) not in [(round(dx, 9), round(dy, 9)) for dx, dy in offsets]:
++            offsets.append((0.0, 0.0))
++
++        # each replying attacker's influence where he stands and at every candidate
++        self.own_influence = {}
++        self.candidate_influence = {}
++        for col_id in self.replying_players:
++            x, y = float(frame[f"{col_id}_x"]), float(frame[f"{col_id}_y"])
++            vx, vy = float(frame[f"{col_id}_vx"]), float(frame[f"{col_id}_vy"])
++            self.own_influence[col_id] = self._influence(x, y, vx, vy, ball)
++            self.candidate_influence[col_id] = [
++                self._influence(x + dx, y + dy, vx, vy, ball) for dx, dy in offsets
++            ]
++
++    def _influence(self, x, y, vx, vy, ball):
++        return get_player_influence(
++            x_val=x,
++            y_val=y,
++            vx_val=vx,
++            vy_val=vy,
++            distance_to_ball=float(np.linalg.norm(np.array([x, y]) - ball)),
++            grid=self.grid,
++        )
++
++    def _score(self, defending_influence, attacking_influence):
++        net_sigmoid_diff = sigmoid(defending_influence - attacking_influence, d=100)
++        return sum(sum(self.xt_array * net_sigmoid_diff))
++
++    def compute(self, input_frame: pd.Series) -> float:
++        defending_influence = get_team_influence(
++            input_frame,
++            col_ids=self.defending_player_ids,
++            grid=self.grid,
++            player_ball_distances=None,
++        )
++        attacking_influence = self.attacking_team_influence.copy()
++        for col_id in self.replying_players:
++            without = attacking_influence - self.own_influence[col_id]
++            scores = [
++                self._score(defending_influence, without + candidate)
++                for candidate in self.candidate_influence[col_id]
++            ]
++            best = int(np.argmin(scores))
++            attacking_influence = without + self.candidate_influence[col_id][best]
++        return self._score(defending_influence, attacking_influence)
+diff --git a/tests/optimization/test_objectives.py b/tests/optimization/test_objectives.py
+index c12af2b..259022a 100644
+--- a/tests/optimization/test_objectives.py
++++ b/tests/optimization/test_objectives.py
+@@ -5,6 +5,7 @@ import numpy as np
+ 
+ from databallpy.optimization.objectives import (
+     PressureObjective,
++    ReplyAwarePitchControlObjective,
+     WeightedPitchControlObjective,
+ )
+ from databallpy.optimization.optimization import ObjectiveType
+@@ -137,3 +138,80 @@ class TestPressureObjective(unittest.TestCase):
+                     instance.get_pressure_on_player.side_effect = pressures
+                     result = objective.compute(self.frame)
+                 self.assertAlmostEqual(result, expected)
++
++
++class TestReplyAwarePitchControlObjective(unittest.TestCase):
++    @classmethod
++    def setUpClass(cls):
++        cls.game = _load_test_game()
++
++    def setUp(self):
++        frame = self.game.tracking_data.loc[1].copy()
++        frame["team_possession"] = "home"
++        frame["ball_x"], frame["ball_y"] = 30.0, 5.0
++        # home attacks: the ball carrier, two receivers and one far away; away defends
++        self.players = {
++            "home_34": (30.0, 5.0, 1.0, 0.0),
++            "home_9": (40.0, 0.0, 1.0, 0.0),
++            "home_10": (36.0, 12.0, 0.5, -0.5),
++            "home_2": (-20.0, 0.0, 0.0, 0.0),
++            "away_17": (42.0, 2.0, -1.0, 0.0),
++            "away_4": (38.0, 9.0, -0.5, 0.0),
++        }
++        for player, (x, y, vx, vy) in self.players.items():
++            frame[f"{player}_x"], frame[f"{player}_y"] = x, y
++            frame[f"{player}_vx"], frame[f"{player}_vy"] = vx, vy
++        self.frame = frame
++        self.defending = ["away_17", "away_4"]
++        self.attacking = ["home_34", "home_9", "home_10", "home_2"]
++
++    def _ids(self, reply=True):
++        # defending ids first, then attacking ids (twice for the reply term)
++        calls = [self.defending, self.attacking] + ([self.attacking] if reply else [])
++        self.game.get_column_ids = MagicMock(side_effect=calls)
++
++    def _base(self):
++        self._ids(reply=False)
++        return WeightedPitchControlObjective(self.game, self.frame)
++
++    def _reply(self, **kwargs):
++        self._ids()
++        return ReplyAwarePitchControlObjective(self.game, self.frame, **kwargs)
++
++    def test_default_replying_players(self):
++        # the n attackers closest to the ball, except the closest (ball carrier)
++        objective = self._reply(n_replying=2)
++        self.assertEqual(objective.replying_players, ["home_10", "home_9"])
++        self.assertEqual(objective.computation_type, ObjectiveType.GRID)
++
++    def test_explicit_replying_players(self):
++        # unknown or non-attacking ids are dropped
++        objective = self._reply(replying_players=["home_9", "away_17", "home_99"])
++        self.assertEqual(objective.replying_players, ["home_9"])
++
++    def test_invalid_arguments(self):
++        with self.assertRaises(ValueError):
++            self._reply(reply_radius=-1.0)
++        with self.assertRaises(ValueError):
++            self._reply(reply_step=0.0)
++
++    def test_zero_radius_equals_frozen_attack(self):
++        base = self._base().compute(self.frame)
++        reply = self._reply(reply_radius=0.0).compute(self.frame)
++        self.assertAlmostEqual(reply, base, places=6)
++
++    def test_reply_lowers_the_defending_score(self):
++        base = self._base().compute(self.frame)
++        reply = self._reply(reply_radius=3.5).compute(self.frame)
++        self.assertLess(reply, base)
++
++    def test_larger_radius_never_helps_the_defence_with_one_replier(self):
++        # with one replying attacker the reply is an exact search, so a larger radius
++        # (a superset of candidates on the same grid) can only lower the score
++        small = self._reply(replying_players=["home_9"], reply_radius=1.0).compute(
++            self.frame
++        )
++        large = self._reply(replying_players=["home_9"], reply_radius=3.0).compute(
++            self.frame
++        )
++        self.assertLessEqual(large, small + 1e-9)
+-- 
+2.54.0 (Apple Git-157)
+

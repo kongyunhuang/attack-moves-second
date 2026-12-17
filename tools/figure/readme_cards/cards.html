@@ -1,0 +1,142 @@
+<!doctype html>
+<!--
+cards.html, figure cards in the style of the video (Big Shoulders Display and Barlow Semi Condensed, standard advice, the static plan,
+in orange, reply-aware advice, the robust plan, in magenta). #fig=2 is how often each kind of advice backfires, the README's figure
+(docs/fig2_dark.png and docs/fig2_light.png with &theme=dark and &theme=light; without a theme, the video's own dark ground). #fig=1,
+one pass under the two kinds of advice, is the story our 3-minute video tells and is kept as a card, not rendered.
+The address ends in #fig=1 or #fig=2 and shows that card only; render.py fills in the numbers and saves each card as a PNG.
+Every number sits in an element (a span, or a data element inside a styled span) with data-key (a key of results/evidence/numbers.json) and data-fmt (int, pct0, pct1, or freq for the
+words "1 in 80", "Never", "Under 1 in 100", which render.py checks against the number rather than writes); every bar has data-bar
+(its key) and data-bar-max (the key of the full-width bar). The numbers written here are what render.py writes, so the page also
+reads right when opened directly. The two pitches in img/ are described in README.md.
+-->
+<html lang="en"><head><meta charset="utf-8">
+<style>
+@font-face { font-family:"Big Shoulders Display"; src:url("fonts/BigShouldersDisplay-VF.ttf"); font-weight:100 900; }
+@font-face { font-family:"Barlow Semi Condensed"; src:url("fonts/BarlowSemiCondensed-Regular.ttf"); font-weight:400; }
+@font-face { font-family:"Barlow Semi Condensed"; src:url("fonts/BarlowSemiCondensed-Medium.ttf"); font-weight:500; }
+@font-face { font-family:"Barlow Semi Condensed"; src:url("fonts/BarlowSemiCondensed-SemiBold.ttf"); font-weight:600; }
+@font-face { font-family:"Barlow Semi Condensed"; src:url("fonts/BarlowSemiCondensed-Bold.ttf"); font-weight:700; }
+:root { --bg:#0a0b10; --panel:#111319; --line:#23262e; --ink:#f2f2f2; --ink2:#c9ccc9; --ink3:#8a8f96;
+  --static:#ff6a00; --robust:#ff1f8f; --syd:#5eaff8; --ade:#efeab3; --gk:#40986f;
+  --display:"Big Shoulders Display",Impact,sans-serif; --text:"Barlow Semi Condensed",Arial,sans-serif; }
+* { box-sizing:border-box; margin:0; padding:0; }
+html, body { background:var(--bg); }
+body { width:1200px; color:var(--ink); font-family:var(--text); }
+.fig { display:none; padding:44px 48px 40px; background:var(--bg); }
+body.f1 #f1, body.f2 #f2 { display:block; }
+.kick { font:800 20px/1 var(--display); letter-spacing:.16em; text-transform:uppercase; color:var(--ink3); }
+.title { margin-top:10px; font:900 58px/.92 var(--display); text-transform:uppercase; letter-spacing:.005em; }
+.sub { margin-top:12px; font:500 22px/1.3 var(--text); color:var(--ink2); }
+.o { color:var(--static); } .p { color:var(--robust); }
+.alias { margin-left:10px; font:600 15px/1 var(--text); letter-spacing:.04em; text-transform:none; color:var(--ink3); }
+
+/* figure 1 */
+#f1 .cols { margin-top:26px; display:grid; grid-template-columns:1fr 1fr; gap:28px; }
+#f1 .col { background:var(--panel); border:1px solid var(--line); border-radius:14px; overflow:hidden; }
+#f1 .tag { padding:18px 22px 0; font:800 22px/1 var(--display); letter-spacing:.14em; text-transform:uppercase; }
+#f1 .what { padding:6px 22px 0; min-height:62px; font:500 21px/1.25 var(--text); color:var(--ink2); }
+#f1 img { display:block; width:100%; margin-top:12px; border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+#f1 .read { padding:16px 22px 20px; }
+#f1 .lab { font:600 17px/1 var(--text); color:var(--ink3); text-transform:uppercase; letter-spacing:.08em; }
+#f1 .nums { margin-top:6px; display:flex; align-items:baseline; gap:14px; font:900 78px/.95 var(--display); }
+#f1 .nums .from { color:var(--ink2); }
+#f1 .nums .arr { font:600 44px/1 var(--text); color:var(--ink3); }
+#f1 .note { margin-top:8px; min-height:52px; font:500 20px/1.3 var(--text); color:var(--ink2); }
+#f1 .note b { color:var(--ink); font-weight:700; }
+#f1 .legend { margin-top:22px; display:grid; grid-template-columns:repeat(3, auto); justify-content:start; gap:12px 40px; font:500 18px/1 var(--text); color:var(--ink3); }
+#f1 .legend span { display:inline-flex; align-items:center; gap:8px; }
+.dot { width:14px; height:14px; border-radius:50%; display:inline-block; }
+.ring { width:14px; height:14px; border-radius:50%; display:inline-block; border:2px solid #fff; }
+.xmark { font:600 20px/1 var(--text); color:#d0d0d0; }
+.dash { width:26px; height:0; border-top:3px dotted var(--ink2); display:inline-block; }
+.hole { width:12px; height:12px; border-radius:50%; display:inline-block; border:1.5px dashed #9a9ea6; }
+.seg { width:18px; height:0; border-top:2px solid #9a9ea6; display:inline-block; margin-left:-2px; }
+.curve { width:24px; height:12px; display:inline-block; border-bottom:2px solid #6b6f78; border-left:2px solid #6b6f78; border-bottom-left-radius:14px; }
+
+/* figure 2 */
+#f2 table { margin-top:28px; width:100%; border-collapse:collapse; }
+#f2 th { font:800 22px/1 var(--display); letter-spacing:.14em; text-transform:uppercase; text-align:left; padding:0 0 14px; }
+#f2 td { padding:18px 0; border-top:1px solid var(--line); vertical-align:middle; }
+#f2 td.l { width:36%; padding-right:28px; font:600 24px/1.15 var(--text); color:var(--ink); }
+#f2 td.l span { display:block; margin-top:4px; font:500 18px/1.2 var(--text); color:var(--ink3); }
+#f2 td.v { width:32%; padding-right:24px; }
+#f2 .n { font:900 46px/1 var(--display); text-transform:uppercase; white-space:nowrap; }
+#f2 .pc { margin-left:10px; font:600 20px/1 var(--text); color:var(--ink3); }
+#f2 .bar { margin-top:10px; height:8px; border-radius:4px; background:#1b1e25; position:relative; overflow:hidden; }
+#f2 .bar i { position:absolute; left:0; top:0; bottom:0; border-radius:4px; }
+#f2 .s .bar i { background:var(--static); } #f2 .r .bar i { background:var(--robust); }
+#f2 .zero { margin-top:10px; height:8px; }
+#f2 tr.avg td { border-top:2px solid #3a3e48; }
+#f2 .foot { margin-top:18px; font:500 18px/1.3 var(--text); color:var(--ink3); }
+
+/* themes: dark uses GitHub's dark page colour #0d1117, light GitHub's white page; the README's picture element picks one by the reader's setting */
+html.dark, body.dark { --bg:#0d1117; --panel:#151b23; --line:#262c36; }
+html.light, body.light { --bg:#ffffff; --panel:#f6f8fa; --line:#d1d9e0; --ink:#1f2328; --ink2:#3d444d; --ink3:#59636e; --static:#e85d00; --robust:#d6127a; }
+body.light #f2 .bar { background:#e8ecf0; } body.light #f2 tr.avg td { border-top:2px solid #b7bfc7; }
+</style></head>
+<body>
+
+<div class="fig" id="f1">
+  <div class="kick">Adelaide United attack Sydney FC · <span data-key="headline.n_passes" data-fmt="int">3,407</span> passes like this one were tested</div>
+  <div class="title">One pass, two kinds of advice</div>
+  <div class="cols">
+    <div class="col">
+      <div class="tag o">Standard advice <span class="alias">static plan</span></div>
+      <div class="what">Assumes no reply and moves Courtney-Perkins infield. Adelaide bend their runs and Jovanovic is free.</div>
+      <img src="img/board_static.png" alt="">
+      <div class="read">
+        <div class="lab">Chance of a shot after this pass</div>
+        <div class="nums"><span class="from" data-key="figure1.values.static.frozen" data-fmt="pct0">24%</span><span class="arr">→</span><span class="o" data-key="figure1.values.static.r0_875" data-fmt="pct0">55%</span></div>
+        <div class="note">Promised if nobody replies, then after the reply. Not moving would face <b data-key="figure1.values.staying_put.r0_875" data-fmt="pct0">43%</b>, so the advice backfires.</div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="tag p">Reply-aware advice <span class="alias">robust plan</span></div>
+      <div class="what">Expects the reply and keeps Courtney-Perkins in the path of the low pass. Jovanovic has nowhere better to go.</div>
+      <img src="img/board_robust.png" alt="">
+      <div class="read">
+        <div class="lab">Chance of a shot after this pass</div>
+        <div class="nums"><span class="p" data-key="figure1.values.robust.r0_875" data-fmt="pct1">28.5%</span></div>
+        <div class="note">After the same kind of reply. Below the <span data-key="figure1.values.staying_put.r0_875" data-fmt="pct0">43%</span> of not moving.</div>
+      </div>
+    </div>
+  </div>
+  <div class="legend">
+    <span><i class="dot" style="background:var(--syd)"></i>Sydney FC</span>
+    <span><i class="dot" style="background:var(--ade)"></i>Adelaide United</span>
+    <span><i class="dot" style="background:var(--gk)"></i>goalkeeper, with shirt numbers on all dots</span>
+    <span><i class="hole"></i><i class="seg"></i>where a defender stood, and his move</span>
+    <span><i class="ring" style="width:10px;height:10px;border-width:1.5px"></i>ball, passed by D. Pierias (20)</span>
+    <span><i class="curve"></i>the ball's path so far</span>
+    <span><span class="xmark">✕</span>where Jovanovic's run was heading, ringed at 0.9 m</span>
+    <span><i class="ring" style="border-width:3px"></i>Jovanovic after the reply</span>
+    <span><i class="dash"></i>pass to Jovanovic</span>
+  </div>
+</div>
+
+<div class="fig" id="f2">
+  <div class="kick"><span data-key="headline.n_passes" data-fmt="int">3,407</span> final-third passes · 20 A-League matches</div>
+  <div class="title">How often the advice backfires</div>
+  <div class="sub">Advice backfires when moving the defenders made a shot more likely than not moving at all.</div>
+  <table>
+    <tr><th></th><th class="o">Standard advice <span class="alias">static plan</span></th><th class="p">Reply-aware advice <span class="alias">robust plan</span></th></tr>
+    <tr><td class="l">Attackers reply as real ones do<span>copied from real receivers in the same match</span></td>
+      <td class="v s"><span class="n" data-key="headline.real_movement.S_worse" data-fmt="freq">1 in 80</span><span class="pc" data-key="headline.real_movement.S_worse" data-fmt="pct1">1.2%</span><div class="bar"><i data-bar="headline.real_movement.S_worse" data-bar-max="radius.radii.3.5.S_worse" style="width:10.37%"></i></div></td>
+      <td class="v r"><span class="n" data-key="headline.real_movement.robust_worse" data-fmt="freq">Never</span><span class="pc" data-key="headline.real_movement.robust_worse" data-fmt="pct1">0%</span><div class="zero"></div></td></tr>
+    <tr><td class="l">Attackers get a full second<span>each takes the most damaging spot within 3.5 m</span></td>
+      <td class="v s"><span class="n" data-key="radius.radii.3.5.S_worse" data-fmt="freq">1 in 8</span><span class="pc" data-key="radius.radii.3.5.S_worse" data-fmt="pct1">11.9%</span><div class="bar"><i data-bar="radius.radii.3.5.S_worse" data-bar-max="radius.radii.3.5.S_worse" style="width:100%"></i></div></td>
+      <td class="v r"><span class="n" data-key="radius.radii.3.5.robust_worse" data-fmt="freq">Under 1 in 100</span><span class="pc" data-key="radius.radii.3.5.robust_worse" data-fmt="pct1">0.9%</span><div class="bar"><i data-bar="radius.radii.3.5.robust_worse" data-bar-max="radius.radii.3.5.S_worse" style="width:7.16%"></i></div></td></tr>
+    <tr class="avg"><td class="l">Average chance of a shot<span>attackers replying as real ones do, <data data-key="headline.real_movement.stay" data-fmt="pct1">20.1%</data> if the defence does not move</span></td>
+      <td class="v s"><span class="n" data-key="headline.real_movement.S" data-fmt="pct1">14.9%</span></td>
+      <td class="v r"><span class="n" data-key="headline.real_movement.robust" data-fmt="pct1">14.3%</span></td></tr>
+  </table>
+  <div class="foot">Bars are drawn to the same scale, <span data-key="radius.radii.3.5.S_worse" data-fmt="pct1">11.9%</span> at full width.</div>
+</div>
+
+<script>
+const q = new URLSearchParams(location.hash.slice(1));
+document.body.className = 'f' + (q.get('fig') || '1') + (q.get('theme') ? ' ' + q.get('theme') : '');
+if (q.get('theme')) document.documentElement.className = q.get('theme');  // the page's own ground too, so no dark edge shows below the card
+</script>
+</body></html>

@@ -1,0 +1,70 @@
+---
+title: "The attack moves second"
+subtitle: "Technical report. A stress test for defensive positioning advice, and a plan built to pass it."
+author: "Kongyun Huang and Xudong Yang · Analytics Cup 2.0, defensive positioning · SkillCorner A-League 2024/25 open data"
+---
+
+# Summary
+
+Positioning models tell defenders where to stand when a pass is played. The simplest assume the attackers will not react. We call that advice the *static plan*. Our *robust plan* expects the attackers to react. A plan *backfires* when, after the attackers react, the chance of a shot is higher than if the defenders had not moved and the attackers had reacted in the same way.
+
+Over 3,407 passes into the attacking third from 20 matches, the static plan backfires on about 1 pass in 80 when attackers move as real receivers did, about 1 in 30 when each takes the most damaging spot within 0.9 m, and about 1 in 8 within 3.5 m (about one second of running). The robust plan backfires on none, about 1 in 1,000 and fewer than 1 in 100. With real movement, both plans lower the average chance of a shot, from 20.1% to 14.9% (static) and 14.3% (robust).
+
+Every number in this report is recomputed by `python -m acup.verify numbers` and listed in `results/evidence/numbers.json`. In the code the chance of a shot is called *danger* and realistic reactions are called *real movement*.
+
+# One pass
+
+If Sydney stay put and nobody reacts, the chance that the pass leads to a shot is 39%. The static plan moves J. Courtney-Perkins infield and promises 24%. But Adelaide's main threat, L. Jovanovic, is running to the near post. After Adelaide's worst case within 0.9 m, the nearest outfield defender is 2.7 m from the low pass to Jovanovic and the chance is 55%. Had Sydney not moved, the same kind of reaction would reach 43%. The static plan backfired. The robust plan keeps Courtney-Perkins in the path of that pass, and after its own worst case within 0.9 m the chance is 28.5%. The goalkeeper, whom no plan moves, stands 1.5 m beyond Jovanovic.
+
+![Figure 1. Sydney FC defend as D. Pierias of Adelaide United is about to pass. The table gives the chance of a shot for each set-up with the attackers still, after a realistic reaction and after a worst case within 0.9 m. Only the static plan ends above staying put once Adelaide react.](figures/fig1_pitch.png)
+
+
+# How the test works
+
+**Chance of a shot.** For each onside teammate of the passer, the model multiplies the chance he is picked, the chance the pass reaches him and the shot rate of his 5 m zone, and adds these up. The pass model is pitch control (Spearman, 2018), in Shaw's (2020) code, refit with pass length and, following Cascioli et al. (2025), the nearest defender's distance to the pass line. On matches left out of the fit, it separates completed from failed passes in the attacking third with an AUC of 0.80, against 0.61 from pass length alone.
+
+**Who moves.** Every player is heading for the spot his last second of movement would carry him to (his run). Up to six outfield defenders within 30 m of the ball move first, each to a spot within 3.5 m of his run. That is how far a player can drift off his path in one second at an assumed 7 m/s².
+
+**Reactions.** The four attackers the passer is most likely to pick then react.
+
+- In a *realistic reaction*, each ends up as far from his run, and in the same direction, as a real receiver did on another pass of the same match. Each pass gets 20 such draws.
+- In a *worst case*, each attacker in turn takes the most damaging spot within a set distance of his run. We test 0.9 m, a little above the median real gap of 0.8 m, and 3.5 m, which only 0.2% of real receivers exceed.
+
+**Plans.** The static plan takes the spots with the lowest chance of a shot with every attacker kept where he was when the pass was played. The robust plan takes the spots with the lowest average chance, half over realistic reactions and half over worst cases within 0.9 m, 1.75 m and 3.5 m. It is planned on 20 realistic draws per pass and scored on 20 others.
+
+# Results
+
+![Figure 2. a, Chance of a shot the robust plan removes beyond the static plan, after realistic reactions and after a worst case within 3.5 m; dots are matches, diamonds all passes, bars 95% intervals from resampling matches. b, Share of passes where each plan backfires after a realistic reaction and after worst cases within 0.9 m and 3.5 m.](figures/fig2_intervals.png)
+
+**Backfires.** After a realistic reaction and worst cases within 0.9 m and 3.5 m, the static plan backfires on 1.2%, 3.6% and 11.9% of passes (42, 122 and 405 of 3,407). The robust plan backfires on 0%, 0.1% and 0.9% (0, 3 and 29).
+
+**Gain.** After realistic reactions the robust plan lowers the chance of a shot by 0.6 percentage points more than the static plan. After a worst case within 3.5 m it lowers it by 3.0 points more, a cut 54% bigger (95% interval 50 to 59). If the attackers do not react at all, its cut is 9% smaller, 14.4% against 13.8%.
+
+**Where the robust plan stands.** In every role it keeps defenders nearer the ball and nearer the line from the ball to the main threat than the static plan does. When the static plan leaves that line at least 1 m further from the nearest defender (57 passes), it backfires on 14% of them after a realistic reaction (95% interval 5 to 25), against 1.2% overall. In real final-third passes of similar difficulty, a defender within 1 m of the line went with completion 37 points lower (95% interval 27 to 46), an association, not an experiment.
+
+**Other danger models.** Replanned under each of 11 other versions of the model on 341 passes, the robust plan backfires on at most 0.6% after realistic reactions (static plan up to 4.1%) and 2.6% after a worst case within 3.5 m (static plan up to 19.4%). With a pressing term on the passer, one of the 11, the robust plan backfires at 3.5 m on 0.3%.
+
+# Limitations
+
+- These are model numbers, not match results. Across passes, the chance of a shot ranks real shots no better than ball position (AUC 0.68 against 0.69). We use it only to compare set-ups of the same pass, which match data cannot check directly, since each pass was played only one way.
+- No plan moves the goalkeeper. Players are points, lofted passes count as ground passes, and the passer is not pressed in the main model.
+- A moved defender keeps the speed he had, as if he arrived running. If he arrives standing, the robust plan backfires at 3.5 m on 2.6% of 682 sampled passes instead of 0.7%, or 1.5% if replanned that way.
+
+The full list is in KNOWN_ISSUES.md, reproduced in Appendix B.
+
+# Reproduce
+
+```bash
+python3.10 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt -e .
+python -m acup.verify numbers           # rechecks the numbers, 2 s
+bash scripts/quickstart.sh              # Figure 1's pass, ~3 minutes
+python scripts/download_data.py         # optional, all 20 matches, 3.2 GB
+WORKERS=8 bash scripts/reproduce.sh     # optional, everything, ~147 hours
+```
+
+# References
+
+- Spearman, W. (2018). Beyond Expected Goals. MIT Sloan Sports Analytics Conference.
+- Shaw, L. (2020). LaurieOnTracking. github.com/Friends-of-Tracking-Data-FoTD/LaurieOnTracking
+- Cascioli, L., Wang, A., et al. (2025). Quantifying Off-Ball Defensive Impact through Cover Shadows. Hudl Performance Insights Conference.

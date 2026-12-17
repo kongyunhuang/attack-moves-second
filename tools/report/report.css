@@ -1,0 +1,18 @@
+@page { size: A4; margin: 18mm 17mm 18mm 17mm; }
+body { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 10.2pt; line-height: 1.45; color: #1d1f24; max-width: none; }
+header#title-block-header { margin-bottom: 14pt; border-bottom: 2px solid #ff6a00; padding-bottom: 10pt; }
+h1.title { font-size: 26pt; margin: 0 0 4pt; letter-spacing: -0.01em; }
+p.subtitle { font-size: 12pt; margin: 0 0 6pt; color: #444; }
+p.author { font-size: 9.5pt; color: #666; margin: 0; }
+h1 { font-size: 15pt; margin: 18pt 0 6pt; color: #111; }
+h2 { font-size: 12.5pt; margin: 14pt 0 4pt; }
+h3 { font-size: 11pt; margin: 10pt 0 3pt; }
+p, li { margin: 0 0 6pt; }
+figure { margin: 10pt 0 12pt; page-break-inside: avoid; }
+figure img { width: 100%; }
+figcaption { font-size: 8.8pt; color: #555; margin-top: 4pt; }
+pre { background: #f4f5f7; padding: 8pt 10pt; font-size: 8.4pt; border-radius: 4px; white-space: pre-wrap; }
+code { font-family: Menlo, monospace; font-size: 0.92em; }
+table { border-collapse: collapse; font-size: 9pt; margin: 6pt 0 10pt; }
+td, th { border-bottom: 1px solid #ddd; padding: 3pt 6pt; text-align: left; vertical-align: top; }
+.appendix-break { page-break-before: always; }

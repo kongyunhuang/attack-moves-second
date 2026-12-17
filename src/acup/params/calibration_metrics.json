@@ -1,0 +1,253 @@
+{
+ "all": {
+  "constant_baseline": {
+   "n": 15993,
+   "logloss": 0.4393,
+   "brier": 0.1342,
+   "auc": 0.4335,
+   "ece": 0.0001,
+   "mean_pred": 0.8403,
+   "actual": 0.8405
+  },
+  "distance_logistic_regression": {
+   "n": 15993,
+   "logloss": 0.3955,
+   "brier": 0.1201,
+   "auc": 0.7101,
+   "ece": 0.0079,
+   "mean_pred": 0.8403,
+   "actual": 0.8405
+  },
+  "target_default_params": {
+   "n": 15993,
+   "logloss": 0.4024,
+   "brier": 0.1248,
+   "auc": 0.8011,
+   "ece": 0.0595,
+   "mean_pred": 0.7927,
+   "actual": 0.8405
+  },
+  "path_default_params": {
+   "n": 15993,
+   "logloss": 0.4084,
+   "brier": 0.1277,
+   "auc": 0.8176,
+   "ece": 0.0878,
+   "mean_pred": 0.7527,
+   "actual": 0.8405
+  },
+  "target_grid_refit": {
+   "n": 15993,
+   "logloss": 0.3996,
+   "brier": 0.1247,
+   "auc": 0.8149,
+   "ece": 0.0743,
+   "mean_pred": 0.7681,
+   "actual": 0.8405
+  },
+  "path_grid_refit": {
+   "n": 15993,
+   "logloss": 0.4022,
+   "brier": 0.1265,
+   "auc": 0.8075,
+   "ece": 0.0637,
+   "mean_pred": 0.7767,
+   "actual": 0.8405
+  },
+  "target_grid_refit_platt": {
+   "n": 15993,
+   "logloss": 0.3593,
+   "brier": 0.1129,
+   "auc": 0.8139,
+   "ece": 0.0266,
+   "mean_pred": 0.8404,
+   "actual": 0.8405
+  },
+  "path_grid_refit_platt": {
+   "n": 15993,
+   "logloss": 0.3653,
+   "brier": 0.1152,
+   "auc": 0.8069,
+   "ece": 0.0357,
+   "mean_pred": 0.8404,
+   "actual": 0.8405
+  },
+  "target_distance_corrected": {
+   "n": 15993,
+   "logloss": 0.3524,
+   "brier": 0.1091,
+   "auc": 0.8226,
+   "ece": 0.0203,
+   "mean_pred": 0.8404,
+   "actual": 0.8405
+  },
+  "path_distance_corrected": {
+   "n": 15993,
+   "logloss": 0.3521,
+   "brier": 0.1086,
+   "auc": 0.8278,
+   "ece": 0.0275,
+   "mean_pred": 0.8404,
+   "actual": 0.8405
+  },
+  "target_lane": {
+   "n": 15993,
+   "logloss": 0.3306,
+   "brier": 0.1033,
+   "auc": 0.8492,
+   "ece": 0.0183,
+   "mean_pred": 0.8403,
+   "actual": 0.8405,
+   "note": "leave-one-match-out, success model with the lane term, 2 m left out at each end (acup.fit.calibrate_lane on lane_mid_features), pooled over the 20 held-out matches"
+  },
+  "target_lane_trim": {
+   "n": 15993,
+   "logloss": 0.3316,
+   "brier": 0.1033,
+   "auc": 0.8464,
+   "ece": 0.0187,
+   "mean_pred": 0.8404,
+   "actual": 0.8405,
+   "note": "leave-one-match-out, lane trimmed at the receiver end only"
+  }
+ },
+ "sc_subset": {
+  "constant_baseline": {
+   "n": 15101,
+   "logloss": 0.4106,
+   "brier": 0.1224,
+   "auc": 0.436,
+   "ece": 0.0174,
+   "mean_pred": 0.8403,
+   "actual": 0.8578
+  },
+  "distance_logistic_regression": {
+   "n": 15101,
+   "logloss": 0.3691,
+   "brier": 0.1096,
+   "auc": 0.7071,
+   "ece": 0.0178,
+   "mean_pred": 0.8419,
+   "actual": 0.8578
+  },
+  "target_default_params": {
+   "n": 15101,
+   "logloss": 0.3785,
+   "brier": 0.1167,
+   "auc": 0.8125,
+   "ece": 0.0676,
+   "mean_pred": 0.7946,
+   "actual": 0.8578
+  },
+  "path_default_params": {
+   "n": 15101,
+   "logloss": 0.3898,
+   "brier": 0.1208,
+   "auc": 0.8335,
+   "ece": 0.1045,
+   "mean_pred": 0.7532,
+   "actual": 0.8578
+  },
+  "target_grid_refit": {
+   "n": 15101,
+   "logloss": 0.3803,
+   "brier": 0.1181,
+   "auc": 0.826,
+   "ece": 0.0871,
+   "mean_pred": 0.7707,
+   "actual": 0.8578
+  },
+  "path_grid_refit": {
+   "n": 15101,
+   "logloss": 0.3802,
+   "brier": 0.1185,
+   "auc": 0.8222,
+   "ece": 0.0803,
+   "mean_pred": 0.7774,
+   "actual": 0.8578
+  },
+  "target_grid_refit_platt": {
+   "n": 15101,
+   "logloss": 0.3328,
+   "brier": 0.1028,
+   "auc": 0.8251,
+   "ece": 0.0268,
+   "mean_pred": 0.8417,
+   "actual": 0.8578
+  },
+  "path_grid_refit_platt": {
+   "n": 15101,
+   "logloss": 0.3367,
+   "brier": 0.1042,
+   "auc": 0.8216,
+   "ece": 0.0315,
+   "mean_pred": 0.8407,
+   "actual": 0.8578
+  },
+  "target_distance_corrected": {
+   "n": 15101,
+   "logloss": 0.3244,
+   "brier": 0.0986,
+   "auc": 0.8353,
+   "ece": 0.0269,
+   "mean_pred": 0.8413,
+   "actual": 0.8578
+  },
+  "path_distance_corrected": {
+   "n": 15101,
+   "logloss": 0.3221,
+   "brier": 0.0973,
+   "auc": 0.8438,
+   "ece": 0.0264,
+   "mean_pred": 0.8405,
+   "actual": 0.8578
+  },
+  "SkillCorner xPass": {
+   "n": 15101,
+   "logloss": 0.2556,
+   "brier": 0.0811,
+   "auc": 0.9037,
+   "ece": 0.0088,
+   "mean_pred": 0.8573,
+   "actual": 0.8578
+  }
+ },
+ "calibrated_choice": "path_distance_corrected",
+ "final_params": {
+  "target": {
+   "tti_sigma": 0.45,
+   "lambda_att": 6,
+   "average_ball_speed": 15,
+   "platt_a": 0.5129846248546434,
+   "platt_b": 0.7923878713415217,
+   "dist_coef": [
+    0.347709881128736,
+    -0.03356676533303944,
+    -6.819403125211441e-05
+   ],
+   "dist_intercept": 0.28279937456710325,
+   "lane_coef": 0.0,
+   "lane_trim": 2.0,
+   "lane_cap": 4.0,
+   "grid_rule": "joint log loss with the lane term, 2 m left out at each end",
+   "lane_mid_coef": 0.5511933562764677,
+   "lane_trim_ball": 2.0
+  },
+  "path": {
+   "tti_sigma": 0.45,
+   "lambda_att": 4.3,
+   "average_ball_speed": 20,
+   "platt_a": 0.5929502278588344,
+   "platt_b": 0.8711834643505523,
+   "dist_coef": [
+    0.5866813034674738,
+    -0.08409735873266638,
+    0.0008370980031728471
+   ],
+   "dist_intercept": 1.94888621646777
+  }
+ },
+ "default_grid_index": 28,
+ "n_matches": 20,
+ "target_offside": 148
+}

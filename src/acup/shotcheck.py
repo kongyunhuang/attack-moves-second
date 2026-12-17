@@ -1,0 +1,111 @@
+"""
+shotcheck.py, check the "shot probability" shown on the page against what actually happened
+============================
+Three questions. How far is this number from the actual shot rate (by decile); does it predict better than the ball position alone (leave-one-match-out AUC, interval by resampling matches);
+and does the "what the attackers' reaction gains" term add predictive information. This answers whether the danger measure itself is reliable. The S and R from the what-if cannot be tested directly with observed data.
+
+Input  results/passes.jsonl (lead_to_shot, ball, sgn), results/engine/engine_passes.jsonl (D0, BR0), results/converged/lomo/engine_passes.jsonl (D0 with each match left out of the fit, if present)
+Output  results/evidence/shot_check.json, shot_check.md
+
+Usage
+  PYTHONPATH=src python -m acup.shotcheck [results]
+"""
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+
+
+def auc(s, y):
+    """AUC by the rank-sum method, ties take the average rank."""
+    o = np.argsort(s, kind='mergesort'); ss = s[o]; rk = np.empty(len(s)); i = 0
+    while i < len(s):
+        j = i
+        while j + 1 < len(s) and ss[j + 1] == ss[i]:
+            j += 1
+        rk[o[i:j + 1]] = (i + j) / 2 + 1; i = j + 1
+    n1 = y.sum(); n0 = len(y) - n1
+    return float((rk[y == 1].sum() - n1 * (n1 + 1) / 2) / (n1 * n0))
+
+
+def logistic(X, y, ridge=1e-3, it=30):
+    """Logistic regression by Newton's method with a very small ridge, returns the coefficients (with intercept)."""
+    X = np.column_stack([np.ones(len(X)), X]); b = np.zeros(X.shape[1])
+    for _ in range(it):
+        p = 1 / (1 + np.exp(-X @ b)); w = np.clip(p * (1 - p), 1e-6, None)
+        step = np.linalg.solve((X.T * w) @ X + ridge * np.eye(X.shape[1]), X.T @ (y - p) - ridge * b)
+        b += step
+        if np.abs(step).max() < 1e-8:
+            break
+    return b
+
+
+def lomo(X, y, m):
+    """Leave-one-match-out predicted probabilities."""
+    p = np.zeros(len(y))
+    for k in np.unique(m):
+        t = m != k; b = logistic(X[t], y[t]); p[~t] = 1 / (1 + np.exp(-(b[0] + X[~t] @ b[1:])))
+    return p
+
+
+def run(R):
+    ps = {}
+    for line in open(R / 'passes.jsonl'):
+        r = json.loads(line); ps[(r['match'], r['event_id'])] = r
+    rows = []
+    for line in open(R / 'engine' / 'engine_passes.jsonl'):
+        q = json.loads(line); p = ps[(q['match'], q['event_id'])]
+        bx = p['ball'][0] * p['sgn']; by = abs(p['ball'][1])
+        rows.append((q['match'], int(p['lead_to_shot']), q['D0'], q['BR0'], float(np.hypot(52.5 - bx, by)), by))
+    a = np.array(rows, float); m, y, D0, BR0, gd, by = a.T
+    logit = lambda v: np.log(np.clip(v, 1e-4, 1 - 1e-4) / (1 - np.clip(v, 1e-4, 1 - 1e-4)))
+    base, d, gain = np.column_stack([gd, by]), logit(D0)[:, None], (BR0 - D0)[:, None]
+    P = dict(base=lomo(base, y, m), D0=lomo(d, y, m), base_D0=lomo(np.hstack([base, d]), y, m), D0_gain=lomo(np.hstack([d, gain]), y, m), base_D0_gain=lomo(np.hstack([base, d, gain]), y, m))
+    out = dict(n=int(len(y)), shot_rate=float(y.mean()), mean_D0=float(D0.mean()), mean_BR0=float(BR0.mean()), auc={k: auc(v, y) for k, v in P.items()})
+    out['auc']['D0_raw'] = auc(D0, y); out['auc']['BR0_raw'] = auc(BR0, y)
+    rng = np.random.default_rng(1); ids = np.unique(m); idx = {i: np.where(m == i)[0] for i in ids}; diffs = {'base_D0-base': [], 'D0_gain-D0': [], 'base_D0_gain-base_D0': []}
+    for _ in range(2000):
+        s = np.concatenate([idx[i] for i in rng.choice(ids, len(ids))])
+        for k in diffs:
+            u, v = k.split('-'); diffs[k].append(auc(P[u][s], y[s]) - auc(P[v][s], y[s]))
+    out['auc_diff'] = {k: [float(np.percentile(v, q)) for q in (50, 2.5, 97.5)] for k, v in diffs.items()}
+    out['deciles'] = deciles(D0, y)
+    # the same with D0 from the parameters fitted without each pass's match (results/converged/lomo), when that run exists
+    lo = R / 'converged' / 'lomo' / 'engine_passes.jsonl'
+    if lo.exists():
+        dl = {(q['match'], q['event_id']): q['D0'] for q in map(json.loads, open(lo))}
+        keys = [(q['match'], q['event_id']) for q in map(json.loads, open(R / 'engine' / 'engine_passes.jsonl'))]
+        D0l = np.array([dl[k] for k in keys])
+        out['deciles_lomo'] = deciles(D0l, y); out['mean_D0_lomo'] = float(D0l.mean()); out['auc']['D0_lomo_raw'] = auc(D0l, y)
+    return out
+
+
+def deciles(D0, y):
+    """Mean model value and actual shot rate in each tenth of passes by the model value."""
+    q = np.quantile(D0, np.linspace(0, 1, 11)); out = []
+    for i in range(10):
+        k = (D0 >= q[i]) & (D0 <= q[i + 1] if i == 9 else D0 < q[i + 1])
+        out.append(dict(n=int(k.sum()), model=float(D0[k].mean()), actual=float(y[k].mean())))
+    return out
+
+
+def main(argv=None):
+    argv = sys.argv[1:] if argv is None else argv
+    R = Path(argv[0] if argv else 'results'); o = run(R)
+    (R / 'evidence' / 'shot_check.json').write_text(json.dumps(o, indent=1))
+    t = ['# Shot probability on the page vs actual outcome (generated by acup.shotcheck, do not edit by hand)', '', f"{o['n']} passes, actual shot rate {o['shot_rate']:.1%}, model D0 mean {o['mean_D0']:.1%}, BR0 mean after the attackers' best response {o['mean_BR0']:.1%}.", '',
+         'Leave-one-match-out AUC; the target is whether the attack ended in a shot.', '', '| Predictor | AUC |', '|---|---|']
+    names = dict(base='Ball distance to goal and offset from the centre line only', D0='D0', base_D0='Ball position plus D0', D0_gain='D0 plus best-response gain (BR0 minus D0)', base_D0_gain='Ball position plus D0 plus best-response gain')
+    t += [f"| {names[k]} | {o['auc'][k]:.3f} |" for k in names]
+    t += ['', 'AUC differences from 2000 resamples by match (median and 95% interval).', '']
+    t += [f"- {k}, {v[0]:+.4f} [{v[1]:+.4f}, {v[2]:+.4f}]" for k, v in o['auc_diff'].items()]
+    t += ['', 'Calibration by D0 decile, D0 from the parameters fitted on all 20 matches (results/engine).', '', '| Passes | Model | Actual shot rate |', '|---|---|---|'] + [f"| {d['n']} | {d['model']:.3f} | {d['actual']:.3f} |" for d in o['deciles']]
+    if 'deciles_lomo' in o:
+        t += ['', 'The same with D0 from the parameters fitted without each pass\'s match (leave one match out, results/converged/lomo).', '', '| Passes | Model | Actual shot rate |', '|---|---|---|'] + [f"| {d['n']} | {d['model']:.3f} | {d['actual']:.3f} |" for d in o['deciles_lomo']]
+    (R / 'evidence' / 'shot_check.md').write_text('\n'.join(t) + '\n')
+    print('\n'.join(t))
+
+
+if __name__ == '__main__':
+    main()
