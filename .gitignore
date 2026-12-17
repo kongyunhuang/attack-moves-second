@@ -9,7 +9,7 @@ results/evidence/*
 # the per-pass danger values behind every quoted number (no positions, no player ids), read by python -m acup.verify
 !results/evidence/per_pass.csv.gz
 !results/evidence/per_pass_meta.json
-# DataBallPy's spots held to the same tests (acup.databallpy_run, README Open-source potential), the summary kept, the per-pass spots not
+# DataBallPy's spots held to the same tests (acup.databallpy_run, docs/API.md), the summary kept, the per-pass spots not
 !results/databallpy/
 results/databallpy/*
 !results/databallpy/summary.json

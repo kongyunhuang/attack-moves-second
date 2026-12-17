@@ -3099,6 +3099,7 @@ window.ACUP = (() => {
     requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.remove('boot')));   // the first screen is laid out, lift the black slate
     const rep = q.get('report');
     if (rep) {
+      if (!st.parity) { const t0 = performance.now(), diffs = judgeStored(st.pass, true); st.parity = { ok: !diffs.length, diffs, ms: Math.round(performance.now() - t0) }; }   // the badge's own check runs in the worker and may not be back yet
       const title0 = document.title;
       document.title = `${title0} · data loaded · parity ${st.parity.ok ? 'ok' : 'DIFF'}`;
       setTimeout(() => runSelfcheck(true).then(c => {

@@ -12,7 +12,7 @@ D_S and BR_S (static joint optimum S, with the attack fixed and after the reply)
 after the attack reply) and D_R (the attack fixed under R), plus the actual position, centre, S and R of each
 defender, and the reply position of each receiver under the three defensive set-ups. The settings and results are the
 same, bit for bit, as the JavaScript reference implementation in tests/parity/js_reference.js.
-solve_single is the single-player version of reply.js on the web page (one defender, 1 m grid, one round,
+solve_single is the single-defender analysis of the web page, solveSingle in web/js/engine.js (one defender, 1 m grid, one round,
 receivers sorted by chosen probability).
 New options for robustness checks (off by default, results unchanged under the default settings). prev_lag of
 Config changes the moment used for the reachable centre, movers_detected moves only detected players.
@@ -123,7 +123,7 @@ def solve_pass(r, M, cfg=Config()):
 
 
 def solve_single(r, M, me_id, step=1.0, rad=3.5, n_att=4, att_step=2.0, att_rounds=2, T=1.0):
-    """analyze() of reply.js on the web page, moving only one defender me_id. The receivers move in turn from the highest to the lowest chosen probability.
+    """solveSingle() of web/js/engine.js, moving only one defender me_id. The receivers move in turn from the highest to the lowest chosen probability.
     The web page converts the scene so that the attack goes towards +x and then walks the grid. Here the grid offsets are multiplied by sgn, so the walking order is the same and so is the point picked in a tie."""
     sc = scene_from_record(r)
     att, de = sc.att, sc.def_

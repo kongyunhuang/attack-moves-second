@@ -9,7 +9,7 @@ player in coordinate descent or ascent. A player moves only if the result gets s
                  objective, for rounds rounds. When the objective is D this is the static optimum (the attack
                  does not move). When it is D after best_response this is the robust optimum (the defence
                  positions first, the attack sees it and then moves, i.e. a Stackelberg leader).
-With one defender, one round and a 1 m grid, descend is the staticOpt and robustOpt of reply.js on the web page.
+descend is the same function as descend in web/js/engine.js.
 The order of operations is identical, step by step, to the JavaScript reference implementation (tests/parity/js_reference.js).
 
 Input  scene arrays, model parameters (acup.danger.Model), indices of the players to move, their centres and grid offsets

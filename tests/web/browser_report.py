@@ -2,7 +2,7 @@
 browser_report.py, open the interactive page in real Safari, Chrome and Edge and collect the page's self-check results
 ============================
 Starts a small server that listens on localhost only and serves the web/ directory, then opens index.html with ?report=<address>.
-After loading, the page runs its self-check automatically (15 scenes, 9 reachable ranges, compared bit for bit with the Python reference values) and POSTs the result back. This script prints it and writes <output dir>/report_<browser>.json.
+After loading, the page runs its self-check automatically (12 scenes, staying put and both plans at their stored spots, compared bit for bit with the Python reference values) and POSTs the result back. This script prints it and writes <output dir>/report_<browser>.json.
 It uses http instead of file:// because the open command treats a question-mark parameter after a file:// URL as part of the path. The file:// path opened by double-click is checked by hand.
 Safari opens a background tab with open -g, so no Safari setting needs to change. safari-file uses AppleScript to make Safari open the file:// page (the path of a double-click). Chrome and Edge run headless from the command line with a temporary profile directory, so the user profile is not touched.
 After the Safari test the tab stays open in Safari and the user closes it.
@@ -15,6 +15,7 @@ Usage
 """
 import http.server
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -84,7 +85,8 @@ def main():
         if r is None and title:
             print(f'{name}: the page cannot send requests, read from the tab title  {title}', flush=True)
             (out / f'report_{name}.txt').write_text(title)
-            bad |= ('· check 126/126' not in title) or ('parity ok' not in title) or ('errors 0' not in title)
+            m = re.search(r'· check (\d+)/(\d+)', title)
+            bad |= (not m or m.group(1) != m.group(2)) or ('parity ok' not in title) or ('errors 0' not in title)
             continue
         if r is None:
             print(f'{name}: no result within {limit} s', flush=True); bad = True; continue

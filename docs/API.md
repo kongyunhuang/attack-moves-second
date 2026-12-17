@@ -1,6 +1,6 @@
 # Using the package
 
-Install once from the repository root, with Python 3.10, by `pip install -r requirements.txt -e .`, which installs the exact versions the results were computed with and the package itself. The command line then runs from any folder: it reads the passes from `results/passes.jsonl` of the repository (written by `scripts/reproduce.sh`), or from `results/quickstart/passes.jsonl` (written by `scripts/quickstart.sh`, one match) when that is all there is, and looks for `results/engine` in the repository first and then in the current folder. Paths given in Python are relative to the current folder, as usual.
+Install once from the repository root with Python 3.10. `pip install -r requirements.txt -e .` installs the package and the exact versions the results were computed with. The command line then runs from any folder. It reads the passes from `results/passes.jsonl` of the repository (written by `scripts/reproduce.sh`), or from `results/quickstart/passes.jsonl` (written by `scripts/quickstart.sh`, one match) when that is all there is. It looks for `results/engine` in the repository first and then in the current folder. Paths given in Python are relative to the current folder, as usual.
 
 Three entry points in `acup.api`. Each takes one pass record, a line of `results/passes.jsonl` written by `acup.data` (positions and velocities of the 22 players at release and one second before, the ball, the passer). Coordinates are SkillCorner's pitch frame in metres, origin at the centre spot.
 
@@ -10,9 +10,9 @@ Three entry points in `acup.api`. Each takes one pass record, a line of `results
 | `stress_test(record, spots)` | How does this set-up hold up? Takes spots for any defenders (from this package or from any other tool) and returns the chance of a shot with the attack still and after reactions within rad / 4, rad / 2 and rad, next to staying put, and whether it ends worse. With `real=True` it also runs the other test, real movement. | seconds |
 | `explain(record)` | Why does the static plan backfire here? It explains the static plan only. Names the receiver who gains most from it and the defender whose single move to his robust spot fixes most of the damage. | seconds (plus `plan` if no plans are given) |
 
-The plans differ in what they assume about the attackers after the pass is played. The static plan assumes they stay where they stand at the release. The fixed-reach plan assumes they react within exactly 3.5 m (one second at 7 m/s²) and is kept as a comparison. The robust plan, the one we recommend, is held to two tests at once, each with half the weight. One is real movement, the mean chance of a shot over 20 draws in which each reacting receiver ends at the centre of his run plus the deviation of a real receiver from another pass of the same match. The other is the attack's best reaction, the mean after reactions within 0.875, 1.75 and 3.5 m. The reaction-only plan keeps only the second test, with the attack standing still in place of the draws, and is kept for comparison. Results use the keys `staying_put`, `static`, `fixed_reach`, `robust` and `robust_reaction_only`. Every value after a reaction is the larger of two searches of the attack's best reaction (a 0.5 m grid with local refinement, and a grid of step rad / 28), the tighter of two lower bounds on the true best reaction. In a reaction within r each of the four reacting receivers either stays where he stands at the release or moves to a point within r of the centre of his run (his position one second before the release plus his velocity then, times one second), so he can end more than r from where he stood.
+The plans differ in what they assume about the attackers after the pass is played. The static plan assumes they stay where they stand at the release. The fixed-reach plan assumes they react within exactly 3.5 m (one second at 7 m/s²) and is kept as a comparison. We recommend the robust plan, which weighs two tests equally. One is real movement, the mean chance of a shot over 20 draws in which each reacting receiver ends at the centre of his run plus the deviation of a real receiver from another pass of the same match. The other is the attack's best reaction, the mean after reactions within 0.875, 1.75 and 3.5 m. The reaction-only plan uses only the second test, with the attack standing still in place of the draws, and is kept for comparison. Results use the keys `staying_put`, `static`, `fixed_reach`, `robust` and `robust_reaction_only`. Every value after a reaction is the larger of two searches of the attack's best reaction (a 0.5 m grid with local refinement, and a grid of step rad / 28), the tighter of two lower bounds on the true best reaction. In a reaction within r each of the four reacting receivers either stays where he stands at the release or moves to a point within r of the centre of his run (his position one second before the release plus his velocity then, times one second), so he can end more than r from where he stood.
 
-The names in the results and the words in the README.
+The table maps the keys in the results to the words the README uses.
 
 | Key in the results | In the README |
 |---|---|
@@ -44,7 +44,7 @@ print(stress_test(record, mine, real=dict(records=match))['real_movement'])   # 
 print(explain(record, plans=p)['key_defender'])          # without plans=, give records=match so plan can rebuild the draws
 ```
 
-From the command line
+### From the command line
 
 ```bash
 python -m acup.api plan --match 1996435 --event 8_828
@@ -56,7 +56,7 @@ python -m acup.api explain --match 1996435 --event 8_828
 
 `spots.json` maps defender ids to `[x, y]`, for example `{"51045": [39.9, -14.8]}` (A. Cáceres at his robust spot). Ids that are not defenders of the pass are rejected. The command line takes only final-third passes at the moment of release, the ones the study covers (`--passes` points it at another passes file); from Python any record works.
 
-`stress_test(record, spots, real=...)` adds the test of real movement under the key `real_movement`: the mean chance of a shot over 20 draws, each reacting receiver at the centre of his run plus the deviation of a real receiver from another pass of the same match, for the set-up and for staying put, and whether the set-up ends worse. `real=True` (or `real=dict(records=match)` when `results/engine` is not there) uses the published test draws of a pass of the data, seeded by 1000 plus its place in `src/acup/params/draw_order.json`, the draws every plan is judged on; for the stored robust spots it gives back the stored value. For a scene from elsewhere give `real=dict(pool=..., seed=...)`, with `pool` an array of (dx, dy) deviations in the attacking direction.
+`stress_test(record, spots, real=...)` adds the test of real movement under the key `real_movement`. It gives the mean chance of a shot over 20 draws for the set-up and for staying put, and whether the set-up ends worse. In each draw every reacting receiver stands at the centre of his run plus the deviation of a real receiver from another pass of the same match. `real=True` (or `real=dict(records=match)` when `results/engine` is not there) uses the published test draws of a pass of the data, seeded by 1000 plus its place in `src/acup/params/draw_order.json`, the draws every plan is judged on; for the stored robust spots it gives back the stored value. For a scene from elsewhere give `real=dict(pool=..., seed=...)`, with `pool` an array of (dx, dy) deviations in the attacking direction.
 
 ### Your own danger function
 
