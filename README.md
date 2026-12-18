@@ -79,14 +79,15 @@ When standard advice opened the main threat's passing lane by half a metre or mo
 * `pip install git+https://github.com/kongyunhuang/attack-moves-second` installs the package.
 * `stress_test` checks any defensive set-up in seconds, DataBallPy's included, and a tested patch lets DataBallPy plan for the reply (docs/API.md).
 
-## Reproduce it
+## Reproduce
 
 ```bash
 python3.10 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt -e .
-python -m acup.verify numbers           # rechecks the numbers in seconds
-bash scripts/quickstart.sh              # the pass from our video, a few minutes
-python scripts/download_data.py         # optional, all 20 matches, 3.2 GB
+python -m acup.verify numbers           # rechecks numbers in seconds
+bash scripts/quickstart.sh              # our video's pass, a few minutes
+python scripts/download_data.py         # optional, 3.2 GB
+WORKERS=8 MAIN_ONLY=1 bash scripts/reproduce.sh     # optional, main result, ~17 hours
 WORKERS=8 bash scripts/reproduce.sh     # optional, everything, ~147 hours
 ```
 

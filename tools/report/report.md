@@ -65,7 +65,7 @@ The full list is in KNOWN_ISSUES.md, reproduced in Appendix B.
 ```bash
 python3.10 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt -e .
-python -m acup.verify numbers           # rechecks the numbers, 2 s
+python -m acup.verify numbers           # rechecks the numbers in seconds
 bash scripts/quickstart.sh              # Figure 1's pass, ~3 minutes
 python scripts/download_data.py         # optional, all 20 matches, 3.2 GB
 WORKERS=8 bash scripts/reproduce.sh     # optional, everything, ~147 hours
