@@ -472,10 +472,10 @@ def recompute_numbers(rows_t, meta):
 
 # the numbers the README quotes, in its order: (what the README says, numbers.json key)
 QUOTED = [   # standard advice is the static plan (S), reply-aware advice the robust plan
-    ('standard advice made a shot more likely than standing still on 42 of 3,407 passes (1 in 80)', 'headline.real_movement.S_worse'),
-    ('  1 in 8 when attackers took their most dangerous option (11.9%)', 'radius.radii.3.5.S_worse'),
-    ('  advice that plans for the attackers\' reply never did', 'headline.real_movement.robust_worse'),
-    ('  and under 1 in 100 against that option (0.9%)', 'radius.radii.3.5.robust_worse'),
+    ('against the most dangerous reply, standard advice made a shot more likely than standing still on 1 pass in 8 (11.9%)', 'radius.radii.3.5.S_worse'),
+    ('  advice that plans for the reply, under 1 in 100 (0.9%)', 'radius.radii.3.5.robust_worse'),
+    ('against realistic reactions, 42 of 3,407 passes', 'headline.real_movement.S_worse'),
+    ('  against none', 'headline.real_movement.robust_worse'),
     ('one pass, standard advice promises 24% if nobody reacts', 'figure1.values.static.frozen'),
     ('  then the chance jumps to 55%', 'figure1.values.static.r0_875'),
     ('  43% had Sydney stood still', 'figure1.values.staying_put.r0_875'),
@@ -500,17 +500,17 @@ QUOTED = [   # standard advice is the static plan (S), reply-aware advice the ro
 # lane (half a metre, a metre, one and a half) and the running times in the Reproduce block.
 README_FILE = ROOT / 'README.md'
 README_TEXT = [
-    ('on 42 of 3,407 passes (1 in 80)', 'headline.real_movement.S_worse', 'count', '42'),
-    ('on 42 of 3,407 passes (1 in 80)', 'headline.n_passes', 'int', '3,407'),
-    ('on 42 of 3,407 passes (1 in 80)', 'headline.real_movement.S_worse', 'freq', '1 in 80'),
-    ('and 1 in 8 when attackers took their most dangerous option', 'radius.radii.3.5.S_worse', 'freq', '1 in 8'),
-    ('Advice that plans for the attackers\' reply never did', 'headline.real_movement.robust_worse', 'freq', 'never'),
-    ('and under 1 in 100 against that option', 'radius.radii.3.5.robust_worse', 'freq', 'under 1 in 100'),
+    ('made a shot more likely than standing still on 1 pass in 8', 'radius.radii.3.5.S_worse', 'freq', '1 pass in 8'),
+    ('Advice that plans for the reply, under 1 in 100.', 'radius.radii.3.5.robust_worse', 'freq', 'under 1 in 100'),
+    ('raised the odds of a shot by 27%, with the ball in the same area', 'real_test.h8.shot.M2_b_RA', 'expm1_pct0', '27%'),
+    ('the counts were 42 of 3,407 passes against none', 'headline.real_movement.S_worse', 'count', '42'),
+    ('the counts were 42 of 3,407 passes against none', 'headline.n_passes', 'int', '3,407'),
+    ('the counts were 42 of 3,407 passes against none', 'headline.real_movement.robust_worse', 'freq', 'none'),
     ('It promises a 24% chance of a shot', 'figure1.values.static.frozen', 'pct0', '24%'),
     ('the chance jumps to 55%', 'figure1.values.static.r0_875', 'pct0', '55%'),
     ('the same kind of reaction would give 43%', 'figure1.values.staying_put.r0_875', 'pct0', '43%'),
     ('After the same kind of reaction it gives 28.5%', 'figure1.values.robust.r0_875', 'pct1', '28.5%'),
-    ('We froze 3,407 passes', 'headline.n_passes', 'int', '3,407'),
+    ('We froze 3,407 attacking-third passes', 'headline.n_passes', 'int', '3,407'),
     ('How often each kind of advice backfires over 3,407 passes', 'headline.n_passes', 'int', '3,407'),
     ('(standing still 20.1%, standard 14.9%, reply-aware 14.3%)', 'headline.real_movement.stay', 'pct1', '20.1%'),
     ('(standing still 20.1%, standard 14.9%, reply-aware 14.3%)', 'headline.real_movement.S', 'pct1', '14.9%'),
