@@ -27,8 +27,10 @@ numbers    reads only that table and its meta, recomputes every number the READM
            README.md and in the technical report's text (tools/report/report.md): its passage must be in the file word for word and the
            value from numbers.json must read as written there (README_TEXT, REPORT_TEXT). It then checks what the README and the report
            say in words on numbers.json (CLAIMS) and lists the quoted numbers the table cannot give and why.
-           The claims speak of all 20 matches, so on a run over some of them (MATCHES=... in scripts/reproduce.sh, fewer matches in
-           the table than in params/draw_order.json) they are printed but not counted; a mismatched number counts on any run.
+           The claims and the words speak of all 20 matches, so on a run over some of them (MATCHES=... in scripts/reproduce.sh, fewer
+           matches in the table than in params/draw_order.json) they are printed but not counted; a mismatched number counts on any run.
+           With --main, after MAIN_ONLY=1 bash scripts/reproduce.sh, a number the main run does not make (one missing from numbers.json)
+           is listed as needing the full run and not counted.
 recompute  downloads one match (if data/ does not have it), extracts its passes, picks K of them at random and recomputes each from the
            raw tracking with the pipeline's own per-pass functions (acup.converged solve_pass and ua_pass, the judge at the six radii,
            acup.expected_plan for E, S_c and the test draws, acup.blend_plan for the robust plan), then compares the 49 values per pass
@@ -41,6 +43,7 @@ Output  the table and its meta (table); MATCH or MISMATCH per number on stdout, 
 Usage
   PYTHONPATH=src python -m acup.verify                      (numbers, then recompute with K = 2 on match 2010085)
   PYTHONPATH=src python -m acup.verify numbers
+  PYTHONPATH=src python -m acup.verify numbers --main         (after MAIN_ONLY=1 bash scripts/reproduce.sh, the rest listed as needing the full run)
   PYTHONPATH=src python -m acup.verify recompute --k 2 --match 2010085 --seed 0
   PYTHONPATH=src python -m acup.verify table                (after scripts/reproduce.sh, to write the table again)
 """
@@ -50,6 +53,7 @@ import gzip
 import hashlib
 import io
 import json
+import math
 import os
 import re
 import subprocess
@@ -467,41 +471,66 @@ def recompute_numbers(rows_t, meta):
 
 
 # the numbers the README quotes, in its order: (what the README says, numbers.json key)
-QUOTED = [   # standard advice is the static plan (S), reply-aware advice the robust plan, as the README's Tools section says
-    ('standard advice made a shot more likely than standing still on about 1 pass in 80', 'headline.real_movement.S_worse'),
+QUOTED = [   # standard advice is the static plan (S), reply-aware advice the robust plan
+    ('standard advice made a shot more likely than standing still on 42 of 3,407 passes (1 in 80)', 'headline.real_movement.S_worse'),
+    ('  1 in 8 when attackers took their most dangerous option (11.9%)', 'radius.radii.3.5.S_worse'),
     ('  advice that plans for the attackers\' reply never did', 'headline.real_movement.robust_worse'),
+    ('  and under 1 in 100 against that option (0.9%)', 'radius.radii.3.5.robust_worse'),
     ('one pass, standard advice promises 24% if nobody reacts', 'figure1.values.static.frozen'),
     ('  then the chance jumps to 55%', 'figure1.values.static.r0_875'),
     ('  43% had Sydney stood still', 'figure1.values.staying_put.r0_875'),
     ('  reply-aware advice, 28.5%', 'figure1.values.robust.r0_875'),
     ('we froze 3,407 passes', 'headline.n_passes'),
-    ('figure 1, attackers get a full second, standard advice 1 in 8 (11.9%)', 'radius.radii.3.5.S_worse'),
-    ('  reply-aware advice under 1 in 100 (0.9%)', 'radius.radii.3.5.robust_worse'),
-    ('figure 1, average chance of a shot, standard advice 14.9%', 'headline.real_movement.S'),
-    ('  reply-aware advice 14.3%', 'headline.real_movement.robust'),
-    ('both kinds of advice beat standing still (20.1%)', 'headline.real_movement.stay'),
-    ('if attackers do not react at all, standard advice 13.8%', 'radius.radii.0.S'),
+    ('against realistic reactions, standing still 20.1%', 'headline.real_movement.stay'),
+    ('  standard 14.9%', 'headline.real_movement.S'),
+    ('  reply-aware 14.3%', 'headline.real_movement.robust'),
+    ('with reactions from other matches, reply-aware advice backfired on 1 pass', 'out_of_sample.pool.other_matches.B_worse'),
+    ('  standard advice on 42', 'out_of_sample.pool.other_matches.S_worse'),
+    ('if attackers never react, standard advice 13.8%', 'radius.radii.0.S'),
     ('  against 14.4%', 'radius.radii.0.robust'),
+    ('for coaches, the main threat\'s lane opened by half a metre, 51% backfired against the worst case', 'mech.lane_rule.main_threat.by_threshold.0.5.backfire_rate'),
+    ('  by a metre, 65%', 'mech.lane_rule.main_threat.by_threshold.1.backfire_rate'),
+    ('  by one and a half, 91%', 'mech.lane_rule.main_threat.by_threshold.1.5.backfire_rate'),
 ]   # how each number is written in README.md is checked by README_TEXT, how it is written in the figure card by CARDS and render.py
 
 # the numbers as they are written: (a passage of the file, the numbers.json key, how the value is written, the value as written there).
 # Every passage must be in the file word for word, and the value formatted from numbers.json must read as written (_written, _freq_ok).
-# The README's other figures are not results and are not checked here: the video's length and times (2 min 52 s, 0:27, 1:02, 2:03),
-# the data's 20 matches and 2024/25 season, the reach of 3.5 m and the running times in the Reproduce block.
+# The README's other figures are not results and are not checked here: the video's length (43 seconds, 3 minutes), the data's 20
+# matches (and the other 19 of a pass's match), the reach of 3.5 m, the 200 fake advices of the pre-registered test, the steps of the
+# lane (half a metre, a metre, one and a half) and the running times in the Reproduce block.
 README_FILE = ROOT / 'README.md'
 README_TEXT = [
-    ('made a shot more likely than standing still on about 1 pass in 80', 'headline.real_movement.S_worse', 'freq', 'about 1 pass in 80'),
+    ('on 42 of 3,407 passes (1 in 80)', 'headline.real_movement.S_worse', 'count', '42'),
+    ('on 42 of 3,407 passes (1 in 80)', 'headline.n_passes', 'int', '3,407'),
+    ('on 42 of 3,407 passes (1 in 80)', 'headline.real_movement.S_worse', 'freq', '1 in 80'),
+    ('and 1 in 8 when attackers took their most dangerous option', 'radius.radii.3.5.S_worse', 'freq', '1 in 8'),
     ('Advice that plans for the attackers\' reply never did', 'headline.real_movement.robust_worse', 'freq', 'never'),
+    ('and under 1 in 100 against that option', 'radius.radii.3.5.robust_worse', 'freq', 'under 1 in 100'),
     ('It promises a 24% chance of a shot', 'figure1.values.static.frozen', 'pct0', '24%'),
     ('the chance jumps to 55%', 'figure1.values.static.r0_875', 'pct0', '55%'),
     ('the same kind of reaction would give 43%', 'figure1.values.staying_put.r0_875', 'pct0', '43%'),
     ('After the same kind of reaction it gives 28.5%', 'figure1.values.robust.r0_875', 'pct1', '28.5%'),
     ('We froze 3,407 passes', 'headline.n_passes', 'int', '3,407'),
     ('How often each kind of advice backfires over 3,407 passes', 'headline.n_passes', 'int', '3,407'),
-    ('beat standing still (20.1%)', 'headline.real_movement.stay', 'pct1', '20.1%'),
+    ('(standing still 20.1%, standard 14.9%, reply-aware 14.3%)', 'headline.real_movement.stay', 'pct1', '20.1%'),
+    ('(standing still 20.1%, standard 14.9%, reply-aware 14.3%)', 'headline.real_movement.S', 'pct1', '14.9%'),
+    ('(standing still 20.1%, standard 14.9%, reply-aware 14.3%)', 'headline.real_movement.robust', 'pct1', '14.3%'),
+    ('with reactions from other matches, 1 pass against 42', 'out_of_sample.pool.other_matches.B_worse', 'count', '1'),
+    ('with reactions from other matches, 1 pass against 42', 'out_of_sample.pool.other_matches.S_worse', 'count', '42'),
     ('(13.8% against 14.4%)', 'radius.radii.0.S', 'pct1', '13.8%'),
     ('(13.8% against 14.4%)', 'radius.radii.0.robust', 'pct1', '14.4%'),
-    ('though only by about 3 cm on average', 'attacker_reply.proj_m', 'cm0', '3'),
+    ('each made 40% to 66% of passes worse than standing still', 'naive.3.5.lane_block2_worse', 'pct0', '40%'),
+    ('each made 40% to 66% of passes worse than standing still', 'naive.3.5.carry_on_worse', 'pct0', '66%'),
+    ('with AUC 0.80, against 0.61 from distance alone', 'fit.lomo_success.lane.attacking_third.auc', 'f2', '0.80'),
+    ('with AUC 0.80, against 0.61 from distance alone', 'fit.lomo_success.distance.attacking_third.auc', 'f2', '0.61'),
+    ('At every second of attacking-third possession, 7,752 moments', 'real_test.h8.n_passes', 'int', '7,752'),
+    ('ending in a shot by 27% (95% interval 8% to 49%)', 'real_test.h8.shot.M2_b_RA', 'expm1_pct0', '27%'),
+    ('ending in a shot by 27% (95% interval 8% to 49%)', 'real_test.h8.shot.M2_b_RA_ci', 'ci_expm1_pct0', '8% to 49%'),
+    ('beyond 200 shuffled fake advices (p = 0.005)', 'real_test.h8.shot.p_perm', 'f3', '0.005'),
+    ('pointed the same way but did not beat the fakes (p = 0.11)', 'real_test.h9.shot.p_perm', 'f2', '0.11'),
+    ('51% of those passes backfired against the worst case', 'mech.lane_rule.main_threat.by_threshold.0.5.backfire_rate', 'pct0', '51%'),
+    ('by a metre, 65%', 'mech.lane_rule.main_threat.by_threshold.1.backfire_rate', 'pct0', '65%'),
+    ('by one and a half, 91%', 'mech.lane_rule.main_threat.by_threshold.1.5.backfire_rate', 'pct0', '91%'),
 ]
 REPORT_FILE = ROOT / 'tools' / 'report' / 'report.md'   # the text of docs/technical_report.pdf (tools/report/build_report.py)
 REPORT_TEXT = [
@@ -558,6 +587,29 @@ REPORT_TEXT = [
     ('completion 37 points lower (95% interval 27 to 46)', 'lane_rule.data.main.ci95_pp', 'ci_f0', '27 to 46'),
     ('under each of 11 other versions of the model on 341 passes', 'danger_robust_headline.n_variants', 'int', '11'),
     ('under each of 11 other versions of the model on 341 passes', 'danger_robust_headline.n_passes', 'int', '341'),
+    ('the chance of a shot is 21.2%, above staying put at 20.1%', 'naive.real.drop1.5', 'pct1', '21.2%'),
+    ('the chance of a shot is 21.2%, above staying put at 20.1%', 'naive.real.stay', 'pct1', '20.1%'),
+    ('the rule is worse than staying put on 63% of passes', 'naive.real.drop1.5_worse', 'pct0', '63%'),
+    ('After a worst case within 3.5 m it is 32.1% against 30.9%, worse on 61%.', 'naive.3.5.drop1.5', 'pct1', '32.1%'),
+    ('After a worst case within 3.5 m it is 32.1% against 30.9%, worse on 61%.', 'naive.3.5.stay', 'pct1', '30.9%'),
+    ('After a worst case within 3.5 m it is 32.1% against 30.9%, worse on 61%.', 'naive.3.5.drop1.5_worse', 'pct0', '61%'),
+    ('the five simple set-ups leave 40% to 66% of passes worse', 'naive.3.5.lane_block2_worse', 'pct0', '40%'),
+    ('the five simple set-ups leave 40% to 66% of passes worse', 'naive.3.5.carry_on_worse', 'pct0', '66%'),
+    ('At the 3,363 releases with a moved defender the camera saw (H7)', 'real_test.h7.n_passes', 'int', '3,363'),
+    ('it does not (\u22120.003 per metre, 95% interval \u22120.268 to +0.283)', 'real_test.h7.shot.M2_b_RA', 'sf3', '\u22120.003'),
+    ('it does not (\u22120.003 per metre, 95% interval \u22120.268 to +0.283)', 'real_test.h7.shot.M2_b_RA_ci', 'ci_sf3', '\u22120.268 to +0.283'),
+    ('7,752 moments with each of the six outfield defenders nearest the ball', 'real_test.h8.n_passes', 'int', '7,752'),
+    ('each metre further from the advice goes with 27% higher odds', 'real_test.h8.shot.M2_b_RA', 'expm1_pct0', '27%'),
+    ('(95% interval 8% to 49%), and the advice beats the fake policies (p = 0.005)', 'real_test.h8.shot.M2_b_RA_ci', 'ci_expm1_pct0', '8% to 49%'),
+    ('(95% interval 8% to 49%), and the advice beats the fake policies (p = 0.005)', 'real_test.h8.shot.p_perm', 'f3', '0.005'),
+    ('(+0.085 per metre, 95% interval \u22120.065 to +0.223)', 'real_test.h8.robust.no_zones.M1_b_RA', 'sf3', '+0.085'),
+    ('(+0.085 per metre, 95% interval \u22120.065 to +0.223)', 'real_test.h8.robust.no_zones.M1_b_RA_ci', 'ci_sf3', '\u22120.065 to +0.223'),
+    ('(22.8%, 20.7%, 21.1%, 23.9%)', 'real_test.h8.robust.quartiles.shot_rate', 'pct1_list', '22.8%, 20.7%, 21.1%, 23.9%'),
+    ('(difference +0.185 per metre, 95% interval \u22120.105 to +0.469)', 'real_test.h8.robust.M2_b_RA_minus_b_S', 'sf3', '+0.185'),
+    ('(difference +0.185 per metre, 95% interval \u22120.105 to +0.469)', 'real_test.h8.robust.M2_b_RA_minus_b_S_ci', 'ci_sf3', '\u22120.105 to +0.469'),
+    ('it points the same way (+0.154 per metre, 95% interval +0.010 to +0.299)', 'real_test.h9.shot.M2_b_RA', 'sf3', '+0.154'),
+    ('it points the same way (+0.154 per metre, 95% interval +0.010 to +0.299)', 'real_test.h9.shot.M2_b_RA_ci', 'ci_sf3', '+0.010 to +0.299'),
+    ('does not beat the fake policies (p = 0.11)', 'real_test.h9.shot.p_perm', 'f2', '0.11'),
     ('backfires on at most 0.6% after realistic reactions (static plan up to 4.1%)', 'danger_robust_headline.test.robust_worse_max', 'pct1', '0.6%'),
     ('backfires on at most 0.6% after realistic reactions (static plan up to 4.1%)', 'danger_robust_headline.test.S_worse_max', 'pct1', '4.1%'),
     ('and 2.6% after a worst case within 3.5 m (static plan up to 19.4%)', 'danger_robust_headline.r3_5.robust_worse_max', 'pct1', '2.6%'),
@@ -590,8 +642,18 @@ def _written(N, key, how):
         return f'{abs(v):.1f}'
     if how == 'f0abs':
         return f'{abs(v):.0f}'
-    if how in ('f1', 'f2'):
+    if how in ('f1', 'f2', 'f3'):
         return f'{v:.{how[-1]}f}'
+    if how == 'sf3':   # a signed coefficient, the minus sign as the text writes it
+        return f'{v:+.3f}'.replace('-', '\u2212')
+    if how == 'ci_sf3':
+        return f"{f'{v[0]:+.3f}'.replace('-', chr(0x2212))} to {f'{v[1]:+.3f}'.replace('-', chr(0x2212))}"
+    if how == 'expm1_pct0':   # a logit coefficient per metre as the change in the odds, exp(b) - 1
+        return f'{100 * math.expm1(v):.0f}%'
+    if how == 'ci_expm1_pct0':
+        return f'{100 * math.expm1(v[0]):.0f}% to {100 * math.expm1(v[1]):.0f}%'
+    if how == 'pct1_list':
+        return ', '.join(f'{100 * x:.1f}%' for x in v)
     if how == 'cm0':   # metres written in whole centimetres
         return f'{100 * v:.0f}'
     if how == 'ci_pct0':
@@ -666,10 +728,10 @@ KNOWN = ([(f'another order of the receivers finds a higher reaction after {lab},
             ('  the robust plan removes beyond the static plan', 'reply_orders_all_robust.best_order.robust_over_S'),
             ('  with the stored order', 'reply_orders_all_robust.stored.robust_over_S')])
 NOT_IN_TABLE = [
-    ('on unseen matches it predicts completion with an AUC of 0.80', 'fit.lomo_success.lane.attacking_third.auc',
+    ('real passes, on matches left out it separates completed from failed final-third passes with AUC 0.80', 'fit.lomo_success.lane.attacking_third.auc',
      'it fits the success model to every pass outcome, 3,418 final-third passes with the eleven the engine leaves out, which needs the tracking and event data (acup.fit)'),
     ('  0.77 without the pass-line term (docs/METHOD.md)', 'fit.lomo_success.nolane.attacking_third.auc', 'the same'),
-    ('  0.61 for pass length alone (docs/METHOD.md)', 'fit.lomo_success.distance.attacking_third.auc', 'the same'),
+    ('  0.61 from distance alone', 'fit.lomo_success.distance.attacking_third.auc', 'the same'),
     ('the technical report, real final-third passes with a defender within 1 m of their line', 'lane_rule.data.main.threshold_m',
      'it needs the lane distance of every final-third pass from the players\' places, 3,418 passes with the eleven the engine leaves out, and the success model fitted with each match left out (acup.lane_rule)'),
     ('  were completed 49% of the time', 'lane_rule.data.main.raw_on', 'the same'),
@@ -684,6 +746,15 @@ NOT_IN_TABLE = [
      'the same, for J. Courtney-Perkins at his robust spot; acup.featured_geometry'),
     ('the featured pass\'s geometry, the defender nearest the pass line and how far, where the receivers end, the offside line', 'figure1.gap_to_pass_line_m.robust',
      'it needs the players\' places, which the table leaves out by design; acup.featured_geometry computes it, and scripts/quickstart.sh rebuilds that pass from the data'),
+    ('the five simple rules, 40% to 66% worse than standing still at 3.5 m (keeping to the run 66%)', 'naive.3.5.carry_on_worse',
+     'the simple set-ups are judged from the players\' places (acup.naive_setups, acup.lane_block), which the table leaves out'),
+    ('  two lane-blocking rules, the lower end 40%', 'naive.3.5.lane_block2_worse', 'the same'),
+    ('  dropping 1.5 m towards goal', 'naive.3.5.drop1.5_worse', 'the same'),
+    ('real possessions, 7,752 moments', 'real_test.h8.n_passes',
+     'they come from every second of possession in the tracking, not from the passes (acup.possession_moments, acup.real_moments_test)'),
+    ('  each metre further from the advice, 27% higher odds of a shot (95% interval 8% to 49%)', 'real_test.h8.shot.M2_b_RA', 'the same'),
+    ('  beyond 200 shuffled fake advices, p = 0.005', 'real_test.h8.shot.p_perm', 'the same'),
+    ('  the six planned together on a coarser grid, p = 0.11', 'real_test.h9.shot.p_perm', 'the same'),
 ]
 ROLE_GROUPS = ('centre_back', 'full_back', 'defensive_mid', 'wide_mid', 'attacking_mid', 'wide_attacker', 'centre_forward')   # acup.roles.GROUPS
 
@@ -691,6 +762,8 @@ ROLE_GROUPS = ('centre_back', 'full_back', 'defensive_mid', 'wide_mid', 'attacki
 def _every_role(N):
     """In every role the robust plan moves defenders more towards the ball than the static plan, and its spot is nearer the main threat's
     line than the static plan's for the same defender with the whole interval below 0."""
+    if all(N.get(f'roles.groups.{g}.n') is None for g in ROLE_GROUPS):
+        return None, 'not in numbers.json'
     bad = [g for g in ROLE_GROUPS if N.get(f'roles.groups.{g}.B.to_ball.mean') is None or not (N[f'roles.groups.{g}.B.to_ball.mean'] > N[f'roles.groups.{g}.S.to_ball.mean']
                                                                                                   and N[f'roles.groups.{g}.lane_robust_minus_static.ci'][1] < 0)]
     return (not bad and all(f'roles.groups.{g}.n' in N for g in ROLE_GROUPS)), ('every role' if not bad else 'fails for ' + ', '.join(bad))
@@ -738,6 +811,42 @@ def _drift_toward_worst(N):
     return ci[0] > null and share == 0, f'{100 * p:.1f} cm [{100 * ci[0]:.1f}, {100 * ci[1]:.1f}], shuffled control {100 * null:.1f} cm, shuffles at or above {share}'
 
 
+def _simple_rules(N):
+    """Against the worst case within 3.5 m each of the five simple set-ups (keeping to the run, tight marking, two lane-blocking rules,
+    dropping 1.5 m towards goal) leaves a shot more likely than standing still on 40% to 66% of passes, as rounded in the README."""
+    ks = [f'naive.3.5.{k}_worse' for k in ('carry_on', 'mark', 'lane_block', 'lane_block2', 'drop1.5')]
+    v = [N.get(k) for k in ks]
+    if None in v:
+        return None, 'not in numbers.json'
+    return 0.395 <= min(v) and max(v) < 0.665, ', '.join(f'{100 * x:.1f}%' for x in v)
+
+
+def _h7_null(N):
+    """The pre-registered check at the release (H7) did not pass, so the checks at the moment of the pass found no link to real shots."""
+    p = N.get('real_test.h7.passed')
+    if p is None:
+        return None, 'not in numbers.json'
+    return p is False, f"P1 {N.get('real_test.h7.P1')}, P2 {N.get('real_test.h7.P2')}, M2 coefficient {N.get('real_test.h7.shot.M2_b_RA'):+.3f}"
+
+
+def _h8_holds(N):
+    """The pre-registered check at every second of a possession (H8) passed both criteria: M2's coefficient of the distance from the
+    reply-aware advice above 0 with its whole interval, and M1's above the 95th percentile of the fake advices."""
+    p, ci, m1, f95 = (N.get(f'real_test.h8.{k}') for k in ('passed', 'shot.M2_b_RA_ci', 'shot.M1_b_RA', 'shot.fake_b_p95'))
+    if None in (p, ci, m1, f95):
+        return None, 'not in numbers.json'
+    return p is True and ci[0] > 0 and m1 > f95, f'M2 interval [{ci[0]:.3f}, {ci[1]:.3f}], M1 {m1:.3f} against {f95:.3f}'
+
+
+def _h9_same_way(N):
+    """The joint plan's version (H9) points the same way, M2's coefficient of the distance above 0, but does not beat the fake advices
+    (P2 not met), so it does not pass."""
+    b, p2, ps = (N.get(f'real_test.h9.{k}') for k in ('shot.M2_b_RA', 'P2', 'passed'))
+    if None in (b, p2, ps):
+        return None, 'not in numbers.json'
+    return b > 0 and p2 is False and ps is False, f"M2 {b:+.3f}, p {N.get('real_test.h9.shot.p_perm'):.3f}"
+
+
 def _lane_not_shots(N):
     """The open lane to the main threat is not followed by more shots by the rule fixed beforehand: the three thresholds do not all
     point the same way, or an interval holds 0."""
@@ -780,9 +889,13 @@ def _spots_not_carry(N):
 CLAIMS = [   # what the README, the technical report and KNOWN_ISSUES.md say in words, checked against numbers.json (their inputs are not in the table)
     ('README, both kinds of advice beat standing still on average, and the averages are close', _both_beat_still),
     ('README, only reply-aware advice never backfired against realistic reactions', _only_robust_never),
-    ('README, on average reply-aware advice keeps defenders closer to the ball and to the main threat\'s lane', _on_average_nearer),
+    ('README, reply-aware advice keeps defenders nearer the ball and the main threat\'s lane', _on_average_nearer),
     ('README, across passes the model predicts real shots no better than ball position', _no_better_than_ball),
-    ('README, real receivers drifted towards the spot our worst case picks, more than a shuffled control did', _drift_toward_worst),
+    ('README, no simple rule is safe, each of five makes 40% to 66% of passes worse after the worst case within 3.5 m', _simple_rules),
+    ('README, earlier checks at the moment of the pass found no link to real shots (the pre-registered H7 did not pass)', _h7_null),
+    ('README, defenders further from the reply-aware advice conceded more shots (the pre-registered H8 passed both criteria)', _h8_holds),
+    ('README, planning all six together pointed the same way but did not beat the fakes (the pre-registered H9)', _h9_same_way),
+    ('KNOWN_ISSUES, real receivers lean towards the spot the worst case picks, more than a shuffled control does', _drift_toward_worst),
     ('report, in every role the robust plan moves defenders more towards the ball and nearer the main threat\'s lane', _every_role),
     ('a lane that real passes show matters for completion', _lane_matters),
     ('nor does an open lane to the main threat (the rule fixed beforehand is not met)', _lane_not_shots),
@@ -791,7 +904,7 @@ CLAIMS = [   # what the README, the technical report and KNOWN_ISSUES.md say in 
 ]
 
 
-def check_numbers(E):
+def check_numbers(E, main=False):
     t0 = time.time()
     rows_t, meta = load_table(E)
     t1 = time.time()
@@ -809,13 +922,22 @@ def check_numbers(E):
             return len(a) == len(b) and all(close(x, y) for x, y in zip(a, b))
         return abs(a - b) <= 1e-12
 
+    def status(a, b):   # with --main a number the main run does not make is listed, not counted
+        if b is None and main:
+            return NEEDS_FULL
+        return 'NOT IN TABLE' if a is None else 'MISSING' if b is None else 'MATCH' if same(a, b) else 'MATCH (within 1e-12)' if close(a, b) else 'MISMATCH'
+
     bad = 0
+    every = {m for m, _ in json.loads(ORDER_FILE.read_text())['passes']}
+    part = {q['match'] for q in rows_t} < every   # a run over some of the matches: the claims and the words, about all of them, are printed, not counted
+    if main:
+        print('--main: only what MAIN_ONLY=1 bash scripts/reproduce.sh makes is checked; the rest is listed as ' + NEEDS_FULL)
     fmt = lambda v: '[' + ', '.join(f'{x:.6g}' for x in v) + ']' if isinstance(v, list) else f'{v:.6g}'   # noqa: E731
     print(f'table {Path(E) / TABLE}: {len(rows_t)} passes, {len(meta["columns"])} columns, read in {t1 - t0:.1f} s, numbers recomputed in {t2 - t1:.1f} s', flush=True)
     print('\nthe numbers the README quotes')
     for label, key in QUOTED:
         a, b = num.get(key), N.get(key)
-        st = 'NOT IN TABLE' if a is None else 'MISSING' if b is None else 'MATCH' if same(a, b) else 'MATCH (within 1e-12)' if close(a, b) else 'MISMATCH'
+        st = status(a, b)
         bad += st.startswith('MIS')
         print(f'  {st:20s} {label:72s} {key} = {fmt(a) if a is not None else "-"}')
     ck = card_keys()
@@ -825,7 +947,7 @@ def check_numbers(E):
         print(f'\nthe numbers in the README figures ({CARDS.relative_to(ROOT)}, {len(ck)} keys)')
         for key in ck:
             a, b = num.get(key), N.get(key)
-            st = 'NOT IN TABLE' if a is None else 'MISSING' if b is None else 'MATCH' if same(a, b) else 'MATCH (within 1e-12)' if close(a, b) else 'MISMATCH'
+            st = status(a, b)
             bad += st.startswith('MIS')
             print(f'  {st:20s} {key} = {fmt(a) if a is not None else "-"}')
     for title, path, entries in (('README.md', README_FILE, README_TEXT), ('the technical report', REPORT_FILE, REPORT_TEXT)):
@@ -836,27 +958,28 @@ def check_numbers(E):
         print(f'\nthe numbers as written in {title} ({path.relative_to(ROOT)}, {len(ts)} numbers; the key against the table, then the words against numbers.json)')
         for passage, key, shown, how_reads in ts:
             a, b = num.get(key), N.get(key)
-            st = 'NOT IN TABLE' if a is None else 'MISSING' if b is None else 'MATCH' if same(a, b) else 'MATCH (within 1e-12)' if close(a, b) else 'MISMATCH'
-            bad += st.startswith('MIS') + (how_reads != 'READS AS WRITTEN')
+            st = status(a, b)
+            bad += st.startswith('MIS') + (how_reads != 'READS AS WRITTEN' and not part and not (main and how_reads == 'NOT IN numbers.json'))
             print(f'  {st:20s} {how_reads:18s} {shown:22s} {key}')
     print('\nthe numbers KNOWN_ISSUES.md gives for the order of the receivers (every pass)')
     for label, key in KNOWN:
         a, b = num.get(key), N.get(key)
-        st = 'NOT IN TABLE' if a is None else 'MISSING' if b is None else 'MATCH' if same(a, b) else 'MATCH (within 1e-12)' if close(a, b) else 'MISMATCH'
+        st = status(a, b)
         bad += st.startswith('MIS')
         print(f'  {st:20s} {label:72s} {key} = {fmt(a) if a is not None else "-"}')
     print('\nother numbers, not in the README')
     for key in EXTRA:
         a, b = num.get(key), N.get(key)
-        st = 'NOT IN TABLE' if a is None else 'MISSING' if b is None else 'MATCH' if same(a, b) else 'MATCH (within 1e-12)' if close(a, b) else 'MISMATCH'
+        st = status(a, b)
         bad += st.startswith('MIS')
         print(f'  {st:20s} {key} = {fmt(a) if a is not None else "-"}')
     extra = [k.format(r=r) for k in FIGURES for r in RK] + [k for k in num if k.startswith('per_match.')]
-    res = [('MATCH' if same(num[k], N.get(k)) else 'MATCH (within 1e-12)' if N.get(k) is not None and close(num[k], N[k]) else 'MISMATCH') for k in extra]
+    res = [(NEEDS_FULL if main and N.get(k) is None else 'MATCH' if same(num[k], N.get(k)) else 'MATCH (within 1e-12)' if N.get(k) is not None and close(num[k], N[k]) else 'MISMATCH') for k in extra]
     bad += sum(r == 'MISMATCH' for r in res)
     print(f'\nfigure 2 with its intervals (docs/figures/fig2_intervals.png): panel b (where each plan backfires, the worst cases at all six radii, 12 numbers) and panel a (per_match.*, every match): '
-          f'{res.count("MATCH")} equal to the last bit, {res.count("MATCH (within 1e-12)")} within 1e-12, {res.count("MISMATCH")} mismatched, of {len(res)}')
-    vk = [k for k in num if k.startswith('fixed_spots.')]
+          f'{res.count("MATCH")} equal to the last bit, {res.count("MATCH (within 1e-12)")} within 1e-12, {res.count("MISMATCH")} mismatched, of {len(res)}'
+          + (f', {res.count(NEEDS_FULL)} for the full run' if res.count(NEEDS_FULL) else ''))
+    vk = [k for k in num if k.startswith('fixed_spots.') and not (main and N.get(k) is None)]
     if vk:   # behind the line on the variants: each variant's 3.5 m gain and backfire shares under real movement
         rv = [('MATCH' if same(num[k], N.get(k)) else 'MATCH (within 1e-12)' if N.get(k) is not None and close(num[k], N[k]) else 'MISMATCH') for k in vk]
         bad += sum(r == 'MISMATCH' for r in rv)
@@ -881,8 +1004,6 @@ def check_numbers(E):
         for k, r in zip(more, rm_):
             if r in ('MISMATCH', 'NOT IN numbers.json'):
                 print(f'  {r:20s} {k} = {fmt(num[k]) if num[k] is not None else "-"} (numbers.json {N.get(k)})')
-    every = {m for m, _ in json.loads(ORDER_FILE.read_text())['passes']}
-    part = {q['match'] for q in rows_t} < every   # a run over some of the matches: the claims, about all of them, are printed, not counted
     print('\nwhat the README, the technical report and KNOWN_ISSUES.md say in words, checked on numbers.json (the table holds no places)')
     for label, fn in CLAIMS:
         ok, why = fn(N)
@@ -964,10 +1085,14 @@ def recompute(E, match, k, seed, data, out):
     return 0 if ok else 1
 
 
+NEEDS_FULL = 'NEEDS THE FULL RUN'
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description='check the README numbers from the per-pass table, and K passes from the raw data')
     ap.add_argument('what', nargs='?', default='all', choices=('all', 'numbers', 'recompute', 'table'))
     ap.add_argument('--results', default=str(ROOT / 'results'))
+    ap.add_argument('--main', action='store_true', help='numbers: check only what MAIN_ONLY=1 bash scripts/reproduce.sh makes, list the rest as needing the full run')
     ap.add_argument('--match', type=int, default=2010085)
     ap.add_argument('--k', type=int, default=2)
     ap.add_argument('--seed', type=int, default=0)
@@ -980,7 +1105,7 @@ def main(argv=None):
         return
     bad = 0
     if a.what in ('all', 'numbers'):
-        bad += check_numbers(E)
+        bad += check_numbers(E, a.main)
     if a.what in ('all', 'recompute'):
         bad += recompute(E, a.match, a.k, a.seed, a.data, a.out)
     sys.exit(1 if bad else 0)

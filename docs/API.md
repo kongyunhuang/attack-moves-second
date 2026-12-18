@@ -12,16 +12,16 @@ Three entry points in `acup.api`. Each takes one pass record, a line of `results
 
 The plans differ in what they assume about the attackers after the pass is played. The static plan assumes they stay where they stand at the release. The fixed-reach plan assumes they react within exactly 3.5 m (one second at 7 m/s²) and is kept as a comparison. We recommend the robust plan, which weighs two tests equally. One is real movement, the mean chance of a shot over 20 draws in which each reacting receiver ends at the centre of his run plus the deviation of a real receiver from another pass of the same match. The other is the attack's best reaction, the mean after reactions within 0.875, 1.75 and 3.5 m. The reaction-only plan uses only the second test, with the attack standing still in place of the draws, and is kept for comparison. Results use the keys `staying_put`, `static`, `fixed_reach`, `robust` and `robust_reaction_only`. Every value after a reaction is the larger of two searches of the attack's best reaction (a 0.5 m grid with local refinement, and a grid of step rad / 28), the tighter of two lower bounds on the true best reaction. In a reaction within r each of the four reacting receivers either stays where he stands at the release or moves to a point within r of the centre of his run (his position one second before the release plus his velocity then, times one second), so he can end more than r from where he stood.
 
-The table maps the keys in the results to the words the README uses.
+The table maps the keys in the results to the words the README uses and to the names in the code, the docs and the technical report.
 
-| Key in the results | In the README |
-|---|---|
-| `staying_put` | staying put, the defenders where they stood |
-| `static` | the static plan, advice that assumes no reaction |
-| `robust` | the robust plan, which expects the reaction (half over realistic reactions and half over worst cases of three sizes, 0.9, 1.75 and 3.5 m) |
-| `fixed_reach` | not in the README; the plan searched against the worst case of 3.5 m only, kept as a comparison |
-| `robust_reaction_only` | not in the README; the plan searched against the worst cases alone (the reaction-only plan), kept as a comparison |
-| `still` | attackers still, every attacker where he stands at the release (radius 0) |
+| Key in the results | In the README | In the code and the docs |
+|---|---|---|
+| `staying_put` | standing still, the defenders where they stood | staying put, `stay` |
+| `static` | standard advice, the spots that are best if nobody reacts | the static plan, `S` |
+| `robust` | reply-aware advice, the spots that stay good once the attackers react (half over realistic reactions and half over worst cases of three sizes, 0.9, 1.75 and 3.5 m) | the robust plan, `robust` (the blend with lam 0.5, `B` in the per-pass table) |
+| `fixed_reach` | not in the README; the plan searched against the worst case of 3.5 m only, kept as a comparison | the fixed-reach plan, `R` |
+| `robust_reaction_only` | not in the README; the plan searched against the worst cases alone, kept as a comparison | the reaction-only plan, `Ua` |
+| `still` | attackers who never react, every attacker where he stands at the release | attack still, radius 0 (`D`) |
 | `after_reply` | after a worst case of 3.5 m, the worst-case reaction at its full reach |
 | `real_movement` (from `stress_test(..., real=...)`) | after a realistic reaction, the mean over the 20 test draws (real movement in the docs) |
 
@@ -172,3 +172,28 @@ print(stress_test(r, {1002: [26.0, 3.0]}, config=dict(n_def=3, n_att=2)))
 `python scripts/synthetic_example.py` does the same on a drawn 11 against 11 scene from `tests/fixtures/synthetic.json`, with no match data; the first run compiles the model (numba), later runs take a couple of seconds. `tests/test_synthetic_api.py` checks that a record rebuilt from its arrays gives the same values bit for bit.
 
 The checks are in `tests/test_api.py` (`--quick` skips `plan`). `plan` reproduces the stored results (the static, fixed-reach and reaction-only plans bit for bit, the robust plan's spots as stored to 1e-4 m and its values within 1e-12), the pool rebuilt from the passes of a match equals the one in `results/engine`, `stress_test` gives back the stored values for the stored spots (after the reactions and, with `real`, under the test draws), and `explain` names the same key defender as the case library.
+
+### Tracking data read by kloppy
+
+`acup.kloppy_adapter.record_from_kloppy` builds a record from one frame of a [kloppy](https://github.com/PySport/kloppy) `TrackingDataset`, so tracking data of any provider kloppy reads goes through `plan`, `stress_test` and `explain`. kloppy is optional and not in `requirements.txt`. Install it with `pip install kloppy` (tested with 3.19.1), or `pip install -e ".[kloppy]"` from the repository root.
+
+```python
+from kloppy import skillcorner
+from acup.api import stress_test
+from acup.kloppy_adapter import record_from_kloppy
+
+ds = skillcorner.load(meta_data='data/matches/1996435/1996435_match.json',
+                      raw_data='data/matches/1996435/1996435_tracking_extrapolated.jsonl', coordinates='skillcorner')
+record = record_from_kloppy(ds, 45253)          # the frame with frame_id 45253, the release of pass 8_828
+print(stress_test(record, {51045: [39.9, -14.8]})['set_up'])
+```
+
+| What | Where it comes from |
+|---|---|
+| positions | the frame, turned by kloppy's own transformer into its `SkillCornerCoordinateSystem` (metres, origin at the centre spot, x along the length), the frame this package works in, with the dataset's pitch size or `pitch_length` and `pitch_width`. A dataset whose orientation follows possession is first turned to `STATIC_HOME_AWAY` |
+| velocities, the state one second earlier | the frames before it, by the rule of `acup.data` (least-squares slope over the frame and the 0.4 s before it, speeds above 12 m/s set to 0, and the frame 1 s earlier for the centre of each reachable disc) |
+| attacking team, attack direction | `frame.ball_owning_team` and the dataset's orientation for the frame's period, or `attacking_team=` and `attack_direction=` |
+| passer, ball, goalkeepers | the attacker nearest the ball (or `passer=`), `frame.ball_coordinates` (the passer's feet when missing), kloppy's positions |
+| player ids | the provider's ids when they are numbers, else 1.. and 1001.. with `record['kloppy_ids']` mapping them back |
+
+`decimals=2` rounds positions and velocities to the centimetre, as `acup.data` writes `results/passes.jsonl`. With it, the record kloppy's SkillCorner loader gives for frame 45253 of match 1996435 equals the record of pass 8_828 written by `acup.data` field by field, and `plan` and `stress_test` (replies and real movement) give the same output bit for bit. Without rounding, or with kloppy's normalised default coordinates converted back, the differences stay below 1e-13 m and m/s, and in the plans below 2e-15 in the chance of a shot and 1e-13 m in the spots. kloppy does not carry SkillCorner's `is_detected` flag, so every player of such a record counts as detected, which matters only with `config` `movers_detected`. `tests/test_kloppy_adapter.py` checks the adapter on kloppy datasets built in code from the drawn scenes (SkillCorner's and kloppy's own coordinates, possession-based orientation, attack towards -x in the second period, ids that are not numbers) and, when the data of match 1996435 is there, against `acup.data`. It skips itself without kloppy.

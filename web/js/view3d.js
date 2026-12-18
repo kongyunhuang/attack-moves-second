@@ -38,7 +38,8 @@ The goals follow IFAB Laws of the Game, Law 1 (7.32 m wide, 2.44 m high), with a
 Input  the render(cur, overlays, extra) that the ACUP.register3d callback receives, assets/figure_glb.js
 Output  the three.js picture
 
-Usage  Loaded by index.html as a plain script, which then uses dynamic import() to fetch three.js (the importmap resolves 'three') and the postprocessing modules from jsdelivr.
+Usage  Loaded by index.html as a plain script, which then uses dynamic import() to fetch three.js (the importmap that index.html writes resolves 'three' to vendor/,
+       or to jsdelivr on a file:// page) and the postprocessing modules from jsdelivr.
        It cannot be written as <script type="module" src>, because Chrome does not let a file:// page load local module files (CORS).
 */
 (async () => {
@@ -48,11 +49,11 @@ try {
   ({ OrbitControls } = await import('three/addons/controls/OrbitControls.js'));
   ({ GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js'));
 } catch (e) {
-  console.warn('three.js could not be loaded from the CDN, 3D view disabled', e && e.message);
+  console.warn('three.js could not be loaded, 3D view disabled', e && e.message);
   return;
 }
 const QUERY = new URLSearchParams(location.search), FX_FORCE = QUERY.get('fx') === '1';
-const PP_URL = 'https://cdn.jsdelivr.net/npm/postprocessing@6.36.4/build/index.js', N8_URL = 'https://cdn.jsdelivr.net/npm/n8ao@1.9.4/dist/N8AO.js', PASS_URL = 'https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/postprocessing/Pass.js';
+const PP_URL = 'https://cdn.jsdelivr.net/npm/postprocessing@6.36.4/build/index.js', N8_URL = 'https://cdn.jsdelivr.net/npm/n8ao@1.9.4/dist/N8AO.js', PASS_URL = 'three/addons/postprocessing/Pass.js';   // Pass.js through the importmap, like three
 const timeout = ms => new Promise(res => setTimeout(() => res(null), ms));
 async function loadPost() {
   try {

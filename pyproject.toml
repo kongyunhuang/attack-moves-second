@@ -18,11 +18,13 @@ dependencies = [
     "scikit-learn>=1.5",
     "matplotlib>=3.8",
     "mplsoccer>=1.4",
+    "statsmodels>=0.14",
 ]
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]   # development only, python -m pytest tests; every test file also runs on its own
 databallpy = ["databallpy>=0.8.1"]   # optional, only for acup.databallpy_adapter (tested with 0.8.1); the results do not need it
+kloppy = ["kloppy>=3.19"]   # optional, only for acup.kloppy_adapter (tested with 3.19.1); the results do not need it
 figures = ["playwright>=1.40"]   # optional, only for tools/figure/readme_cards/render.py (the README's figure card) and tools/report/build_report.py (the technical report, which also needs pandoc 3); made with Playwright 1.62 and Chrome 158
 
 [tool.setuptools.packages.find]

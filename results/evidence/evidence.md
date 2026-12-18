@@ -364,6 +364,39 @@ The defender nearest to the line from the ball to the most dangerous receiver (t
 | 3.5 m | 30.90 | 30.51 | 29.79 | 25.46 | 22.06 | 22.37 | 44.9% | 30.7% | 39.8% | 30.1% | 11.9% | 0.68% |
 | 5.25 m | 35.01 | 34.68 | 33.99 | 30.15 | 26.81 | 27.25 | 46.0% | 30.3% | 40.6% | 31.8% | 18.6% | 4.61% |
 
+## A drop-back rule, every moved defender a step nearer his goal
+
+Every moved defender goes from the centre of his reachable disc 0.75, 1.5, 3 m straight towards the centre of the goal his team defends, inside his disc; 1.5 m is the main rule, fixed with the other two before the run (3407 passes, acup.naive_setups --drop). The main rule moves a defender 1.7 m on average, 1.3 m nearer his goal line.
+
+| Reach of the reaction | Staying put | Drop 0.75 m | Drop 1.5 m | Drop 3 m | static plan | reaction-only plan | robust plan | Drop 0.75 m worse | Drop 1.5 m worse | Drop 3 m worse | static plan worse | reaction-only plan worse | robust plan worse |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| attack still | 20.51 | 21.40 | 21.39 | 21.46 | 13.78 | 14.49 | 14.40 | 61.7% | 59.8% | 58.7% | 0.0% | 0.26% | 0.38% |
+| 0.875 m | 23.75 | 24.72 | 24.63 | 24.59 | 17.58 | 16.54 | 16.32 | 62.4% | 60.2% | 57.5% | 3.6% | 0.03% | 0.09% |
+| 3.5 m | 30.90 | 32.25 | 32.10 | 31.98 | 25.46 | 22.37 | 22.51 | 63.4% | 60.9% | 57.5% | 11.9% | 0.68% | 0.85% |
+| real movement | 20.13 | 21.19 | 21.19 | 21.32 | 14.88 | 14.61 | 14.27 | 64.1% | 63.0% | 61.3% | 1.2% | 0.12% | 0.00% |
+
+The last row holds the receivers to their real movement instead of a reply, each at the centre of his run plus a real deviation from the other passes of the same match, the 20 test draws of acup.expected_plan, the same draws as every other real-movement number here.
+
+## Real defenders against the reply-aware advice (pre-registered, H7, H8 and H9)
+
+Does a real defence that stands further from the reply-aware advice concede a shot more often? d_RA is the mean distance from the real positions of the defenders the camera saw to their reply-aware spots, the outcome SkillCorner's lead_to_shot. M1 is a logit on d_RA, the ball's zone (nine cells) and the number of defenders, M2 adds the distances to the static advice and to where the runs were going. P1 asks M2's d_RA coefficient to be above 0 with its interval from resampling the 20 matches (2000 times) above 0, P2 asks M1's to beat 95% of 200 fake policies that shuffle the advice within each match (acup.real_moments_test, rules in docs/preregistrations.md). H7 takes the moved defenders at the release and the robust plan's spots, H8 every second of a possession with each of the six defenders nearest the ball advised alone, H9 the same moments with the six solved together on 2 m grids.
+
+| Check | Sample | Shot rate | Mean d_RA (m) | M1 d_RA | M2 d_RA | Fake policies, 95th percentile | p | P1 | P2 | Passed |
+|---|---|---|---|---|---|---|---|---|---|---|
+| H7, at the release | 3,363 passes | 17.5% | 2.88 | +0.020 [-0.169, 0.194] | -0.003 [-0.268, 0.283] | +0.123 | 0.338 | no | no | no |
+| H8, every second of a possession | 7,752 moments | 22.1% | 2.74 | +0.266 [0.117, 0.410] | +0.235 [0.073, 0.400] | +0.198 | 0.005 | yes | yes | yes |
+| H9, every second, the joint plan | 7,752 moments | 22.1% | 2.40 | +0.210 [0.067, 0.361] | +0.154 [0.010, 0.299] | +0.229 | 0.109 | yes | no | no |
+
+Around H8, none of it part of the verdict.
+
+- Without the ball's zone, M1's d_RA coefficient is +0.085 [-0.065, 0.223] and M2's +0.112 [-0.055, 0.262].
+- On the first tested moment of each possession only (3,478 moments), M1 gives +0.366 (standard error 0.102) and M2 +0.374 (0.126).
+- Leaving out one match at a time, M1's coefficient ranges from +0.231 to +0.317 and M2's from +0.192 to +0.292.
+- By quartile of d_RA (edges 2.47, 2.75, 3.03 m), the share of moments whose possession ends in a shot is 22.8%, 20.7%, 21.1%, 23.9%, not rising steadily.
+- In M2 the static advice's coefficient is +0.050 [-0.113, 0.219], and d_RA's minus it +0.185 [-0.105, 0.469], so the data do not tell the two kinds of advice apart.
+- The secondary label, the ball in the penalty area under the attack's control within 3 s, gives M2 +0.209 [0.052, 0.371].
+
+
 ## Moved defenders standing still
 
 The stored static plan, fixed-reach plan and reaction-only plan spots judged again with the velocity of every moved defender set to zero, not searched again (682 passes, acup.moved_v0).

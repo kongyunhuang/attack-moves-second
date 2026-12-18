@@ -107,7 +107,7 @@ def fit_section(R):
 
 
 def danger_robust_headline(ent):
-    """The line the README draws from the variants the robust plan was searched again under (acup.blend_variant): how many, on how many
+    """The line the technical report draws from the variants the robust plan was searched again under (acup.blend_variant): how many, on how many
     passes, and over them the least and the most share of passes where the robust plan and the static plan end worse than staying put
     after the reaction within 3.5 m and under the test draws of real movement. ent {variant: dict(n_passes, r3_5=dict(S_worse,
     robust_worse), test=dict(S_worse, robust_worse))}; acup.verify recomputes it from the table."""
@@ -1110,7 +1110,7 @@ def main(argv=None):
         num.update(_flat('fixed_spots', vj['variants']))
         from .variant_judge import headline as vj_headline
         hl = vj_headline(vj['variants'])
-        num.update(_flat('fixed_spots_headline', hl))   # the README's line on the variants (acup.verify recomputes it from the per-pass table)
+        num.update(_flat('fixed_spots_headline', hl))   # the main model's set-ups under every variant (acup.verify recomputes it from the per-pass table)
         md += ['## The main model\'s set-ups judged by every danger model variant', '',
                f"Staying put, the static plan and the robust plan as the main model placed them, not searched again, judged with each variant on the "
                f"{next(iter(vj['variants'].values()))['n_passes']} passes of the variant runs (acup.variant_judge); base is the main model on the same passes.", '',
@@ -1250,7 +1250,7 @@ def main(argv=None):
             num.update(_flat('figure1.goalkeeper', {k: f1['goalkeeper'][k] for k in ('id', 'name', 'to_main_threat_at_release_m', 'to_main_threat_after_reply_m')}))
         if 'lane_as_the_model_counts' in f1:
             num.update(_flat('figure1.lane_as_the_model_counts', {k: {f: v[f] for f in ('lane_dist_m', 'gap_m', 'nearest_defender', 'nearest_is_goalkeeper')} for k, v in f1['lane_as_the_model_counts'].items()}))
-        if 'robust_cover_to_static_lane' in f1:   # the README's 'the robust plan puts him on that line'
+        if 'robust_cover_to_static_lane' in f1:   # the README's 'Reply-aware advice keeps Courtney-Perkins in the path of the low pass to Jovanovic'
             rc = f1['robust_cover_to_static_lane']
             num.update(_flat('figure1.robust_cover_to_static_lane', {k: v for k, v in rc.items() if k != 'line'}))
             num['figure1.robust_cover_to_static_lane_m'] = rc['gap_m']
@@ -1287,6 +1287,69 @@ def main(argv=None):
             e = lb[rk]
             md.append(f"| {'attack still' if rk == 'D' else rk + ' m'} | {100 * e['stay']:.2f} | {100 * e['lane_block']:.2f} | {100 * e['lane_block2']:.2f} | {100 * e['S']:.2f} | {100 * e['R']:.2f} | {100 * e['Ua']:.2f} | "
                       f"{_pct(e['lane_block_worse'])} | {_pct(e['lane_block_worse_1pp'])} | {_pct(e['lane_block2_worse'])} | {_pct(e['lane_block2_worse_1pp'])} | {_pct(e['S_worse'])} | {_pct(e['Ua_worse'], d=2)} |")
+        md.append('')
+    dr = _load(R / 'robust' / 'naive_setups' / 'drop_summary.json')
+    if dr and nv:   # every moved defender drops towards his goal, keys naive.<radius>.drop<d> next to the simple set-ups, naive.real.* on the real-movement draws
+        dn = list(dr['drop_m'])
+        radk = [k for k in dr if k == 'D' or k.replace('.', '', 1).isdigit()]
+        for rk in radk:
+            num.update({f'naive.{rk}.{k}': v for k, v in dr[rk].items()})
+        num.update(_flat('naive.real', dr['real']))
+        num.update(_flat('naive.drop', {k: v for k, v in dr.items() if k not in radk and k != 'real'}))
+        md += ['## A drop-back rule, every moved defender a step nearer his goal', '',
+               f"Every moved defender goes from the centre of his reachable disc {', '.join(f'{v:g}' for v in dr['drop_m'].values())} m straight towards the centre of the goal "
+               f"his team defends, inside his disc; {dr['main'].replace('drop', '')} m is the main rule, fixed with the other two before the run "
+               f"({dr['n_passes']} passes{'' if dr.get('complete') else ', not every pass yet'}, acup.naive_setups --drop). "
+               f"The main rule moves a defender {dr['move_m'][dr['main']]:.1f} m on average, {dr['goalward_m'][dr['main']]:.1f} m nearer his goal line.", '',
+               '| Reach of the reaction | Staying put | ' + ' | '.join(f"Drop {dr['drop_m'][n]:g} m" for n in dn) + ' | S | Ua | robust plan | '
+               + ' | '.join(f"Drop {dr['drop_m'][n]:g} m worse" for n in dn) + ' | S worse | Ua worse | robust plan worse |', '|' + '---|' * (8 + 2 * len(dn))]
+        for rk in radk:
+            e, b = dr[rk], nv[rk]
+            md.append(f"| {'attack still' if rk == 'D' else rk + ' m'} | {100 * b['stay']:.2f} | " + ' | '.join(f'{100 * e[n]:.2f}' for n in dn)
+                      + f" | {100 * b['S']:.2f} | {100 * b['Ua']:.2f} | {100 * e['robust']:.2f} | " + ' | '.join(_pct(e[n + '_worse']) for n in dn)
+                      + f" | {_pct(b['S_worse'])} | {_pct(b['Ua_worse'], d=2)} | {_pct(e['robust_worse'], d=2)} |")
+        e = dr['real']
+        md.append(f"| real movement | {100 * e['stay']:.2f} | " + ' | '.join(f'{100 * e[n]:.2f}' for n in dn)
+                  + f" | {100 * e['S']:.2f} | {100 * e['Ua']:.2f} | {100 * e['robust']:.2f} | " + ' | '.join(_pct(e[n + '_worse']) for n in dn)
+                  + f" | {_pct(e['S_worse'])} | {_pct(e['Ua_worse'], d=2)} | {_pct(e['robust_worse'], d=2)} |")
+        md += ['', "The last row holds the receivers to their real movement instead of a reply, each at the centre of his run plus a real deviation from the other "
+               "passes of the same match, the 20 test draws of acup.expected_plan, the same draws as every other real-movement number here.", '']
+    rt = {k: _load(R / 'robust' / sub / f'{k}_test.json') for k, sub in (('h7', 'real_h7'), ('h8', 'moments_h8'), ('h9', 'moments_h9'))}
+    if any(rt.values()):   # the pre-registered real-match checks (docs/preregistrations.md, acup.real_moments_test), keys real_test.h7.*, real_test.h8.* and real_test.h9.*
+        for k, v in rt.items():
+            if v:
+                num.update(_flat(f'real_test.{k}', v))
+        ci = lambda c, d=3: f'[{c[0]:.{d}f}, {c[1]:.{d}f}]'
+        md += ['## Real defenders against the reply-aware advice (pre-registered, H7, H8 and H9)', '',
+               "Does a real defence that stands further from the reply-aware advice concede a shot more often? d_RA is the mean distance from the real positions of the "
+               "defenders the camera saw to their reply-aware spots, the outcome SkillCorner's lead_to_shot. M1 is a logit on d_RA, the ball's zone (nine cells) and the "
+               "number of defenders, M2 adds the distances to the static advice and to where the runs were going. P1 asks M2's d_RA coefficient to be above 0 with its "
+               "interval from resampling the 20 matches (2000 times) above 0, P2 asks M1's to beat 95% of 200 fake policies that shuffle the advice within each match "
+               "(acup.real_moments_test, rules in docs/preregistrations.md). H7 takes the moved defenders at the release and the robust plan's spots, H8 every second of a "
+               "possession with each of the six defenders nearest the ball advised alone, H9 the same moments with the six solved together on 2 m grids.", '',
+               '| Check | Sample | Shot rate | Mean d_RA (m) | M1 d_RA | M2 d_RA | Fake policies, 95th percentile | p | P1 | P2 | Passed |',
+               '|---|---|---|---|---|---|---|---|---|---|---|']
+        for k, lab in (('h7', 'H7, at the release'), ('h8', 'H8, every second of a possession'), ('h9', 'H9, every second, the joint plan')):
+            v = rt[k]
+            if v:
+                s = v['shot']
+                md.append(f"| {lab} | {v['n_passes']:,} {'passes' if k == 'h7' else 'moments'} | {100 * v['shot_rate']:.1f}% | {v['mean_d']['RA']:.2f} | "
+                          f"{s['M1_b_RA']:+.3f} {ci(s['M1_b_RA_ci'])} | {s['M2_b_RA']:+.3f} {ci(s['M2_b_RA_ci'])} | {s['fake_b_p95']:+.3f} | {s['p_perm']:.3f} | "
+                          f"{'yes' if v['P1'] else 'no'} | {'yes' if v['P2'] else 'no'} | {'yes' if v['passed'] else 'no'} |")
+        v = rt['h8']
+        if v and 'robust' in v:
+            rb = v['robust']; fp = rb['first_of_possession']; lo = rb['leave_one_match_out']; nz = rb['no_zones']; qs = rb['quartiles']
+            md += ['', "Around H8, none of it part of the verdict.", '',
+                   f"- Without the ball's zone, M1's d_RA coefficient is {nz['M1_b_RA']:+.3f} {ci(nz['M1_b_RA_ci'])} and M2's {nz['M2_b_RA']:+.3f} {ci(nz['M2_b_RA_ci'])}.",
+                   f"- On the first tested moment of each possession only ({fp['n']:,} moments), M1 gives {fp['M1_b_RA']:+.3f} (standard error {fp['M1_b_RA_se']:.3f}) "
+                   f"and M2 {fp['M2_b_RA']:+.3f} ({fp['M2_b_RA_se']:.3f}).",
+                   f"- Leaving out one match at a time, M1's coefficient ranges from {lo['M1_b_RA_range'][0]:+.3f} to {lo['M1_b_RA_range'][1]:+.3f} and M2's from "
+                   f"{lo['M2_b_RA_range'][0]:+.3f} to {lo['M2_b_RA_range'][1]:+.3f}.",
+                   f"- By quartile of d_RA (edges {', '.join(f'{e:.2f}' for e in qs['edges_m'])} m), the share of moments whose possession ends in a shot is "
+                   f"{', '.join(f'{100 * r:.1f}%' for r in qs['shot_rate'])}{'' if all(a < b for a, b in zip(qs['shot_rate'], qs['shot_rate'][1:])) else ', not rising steadily'}.",
+                   f"- In M2 the static advice's coefficient is {v['shot']['M2_b_S']:+.3f} {ci(rb['M2_b_S_ci'])}, and d_RA's minus it {rb['M2_b_RA_minus_b_S']:+.3f} "
+                   f"{ci(rb['M2_b_RA_minus_b_S_ci'])}{', so the data do not tell the two kinds of advice apart' if rb['M2_b_RA_minus_b_S_ci'][0] < 0 < rb['M2_b_RA_minus_b_S_ci'][1] else ''}.",
+                   f"- The secondary label, the ball in the penalty area under the attack's control within 3 s, gives M2 {v['box_3s']['M2_b_RA']:+.3f} {ci(v['box_3s']['M2_b_RA_ci'])}.", '']
         md.append('')
     mv = _load(R / 'robust' / 'moved_v0' / 'summary.json')
     if mv:   # the stored plans judged again with the moved defenders standing still

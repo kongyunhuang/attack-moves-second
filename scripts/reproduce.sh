@@ -9,7 +9,8 @@
 #        real-movement and offside checks; the checks of the main result (simple and coach's rules, placement error, the
 #        receivers' order, offside tolerance 0, players on top of each other, real movement with no search, a static plan that
 #        does not peek, the plan made for real movement and other blends, moved defenders standing still, every search started
-#        again from the other plans' spots, who is left open when the static plan backfires); the case library and the summary
+#        again from the other plans' spots, who is left open when the static plan backfires, a drop-back rule); the pre-registered
+#        real-match checks at the release and at every second of a possession (docs/preregistrations.md); the case library and the summary
 #        tables; the page's single-defender analysis and data; the README figures; the per-pass table of danger values behind the
 #        quoted numbers (results/evidence/per_pass.csv.gz) and those numbers recomputed from it (python -m acup.verify).
 # Input  the open data in data/ (python scripts/download_data.py), or the directory in ACUP_DATA; Python 3.10 with the requirements
@@ -23,6 +24,9 @@
 #        SKIP_HEAVY=1 bash scripts/reproduce.sh   skip the robustness settings, the danger model variants, the multistart and the
 #                                                  searches with the moved defenders standing still
 #        PAGE_ONLY=1 bash scripts/reproduce.sh    only what web/index.html needs (no refit, tests, robustness or offside)
+#        MAIN_ONLY=1 bash scripts/reproduce.sh    only the README's main result (steps 1, 4 and 4b, then step M, with the parameters in
+#                                                  src/acup/params; no refit, tests, robustness, leave-one-match-out, variants,
+#                                                  multistart or page data), checked by python -m acup.verify numbers --main
 #        MATCHES=2010085,2015213 bash scripts/reproduce.sh   only these matches (a quick check of the whole chain; the featured pass needs 1996435)
 #        PYTHON=/path/to/python, ACUP_DATA=/path/to/data, RESULTS=dir, WEB_OUT=dir to override defaults
 # Time   hours, timed on an Apple M4 Pro with WORKERS=8, the sum of the parts as they were timed
@@ -40,15 +44,20 @@
 #          6, 6b  checks (with the offside-margin plan and the changed draws)      about 5
 #          6b     the receivers' order on every pass, static and robust plans      about 2.5 (timed with 10 processes on a Mac mini)
 #          6b     the static and robust plans searched again with the moved defenders standing still (682 passes, acup.moved_v0_search)   about 1.1 (462 passes in 2.9 with 2 processes, 220 in 22 min with 8, on a Mac mini)
+#          6b     the drop-back rule judged like the plans (acup.naive_setups --drop)   about 0.2 (7 min with 12 processes on a Mac mini)
 #          6c     multistart                                                        about 24
 #          6d     the robust plan's multistart, lam 0.25 on every pass              about 4
+#          6e     every second of the possessions and the two real-match checks     about 0.2 (the moments 2 min with 12 processes on a Mac mini, the checks
+#                 (acup.possession_moments, acup.real_moments_test)                    about 8 min in one process on a laptop)
 #          7      case library, mechanisms, tables                                  about 0.5
 #          7      DataBallPy's spots on the 341 passes, optional (needs databallpy)   about 0.5 (one process on a laptop)
 #          8      single-defender analysis, its robust plan on every case, page data  about 14 (the robust plan 3.3 with 11 processes on a Mac mini)
 #          9      per-pass table and README figures                                 under 0.1
 #          10     the quoted numbers recomputed from the per-pass table             under 0.1
-#        about 147 in all; SKIP_HEAVY=1 (no 5b, 6c, 6d, nor acup.moved_v0_search in 6b) about 64; PAGE_ONLY=1 (steps 1, 4, 4b, 6, 7, 8, 9) about 32. With the
-#        default WORKERS=4 the parallel steps take about twice as long.
+#          M      MAIN_ONLY=1 only, reactions from other matches, the simple rules, the pass of the video, the table   about 0.5
+#        about 147 in all; SKIP_HEAVY=1 (no 5b, 6c, 6d, nor acup.moved_v0_search in 6b) about 64; PAGE_ONLY=1 (steps 1, 4, 4b, 6, 7, 8, 9) about 32;
+#        MAIN_ONLY=1 (steps 1, 4, 4b and M) about 17, the sum of 0.1, 2.9, 8.2, 5.6 and 0.5 as timed above. With the default WORKERS=4 the
+#        parallel steps take about twice as long.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 PY=${PYTHON:-python}
@@ -64,6 +73,7 @@ if [ ! -f "$DATA/matches.json" ]; then
   exit 1
 fi
 FULL=1; [ "${PAGE_ONLY:-0}" = 1 ] && FULL=0
+MAIN=0; [ "${MAIN_ONLY:-0}" = 1 ] && { FULL=0; MAIN=1; }
 T0=$(date +%s)
 step() { echo "== $1  $(date +%T)  ($(( ($(date +%s) - T0) / 60 )) min so far)"; }
 judge() { $PY -u -m acup.converged judge --results "$R" --workers "$W" --dir "$@"; }
@@ -96,6 +106,21 @@ mkdir -p "$R/evidence"
 $PY -m acup.shotcheck "$R" > /dev/null
 $PY -m acup.deviation_weights --results "$R" > /dev/null   # the real-deviation weights (0.227, 0.530, 0.223, 0.020 on this data)
 WDATA=$($PY -c "import json, sys; print(','.join(str(w) for w in json.load(open(sys.argv[1]))['weights_rounded']))" "$R/engine/deviation_weights.json")
+
+if [ $MAIN = 1 ]; then
+  step "M what the README's headline and its results section rest on, reactions from other matches, the simple rules, the pass of the video, the per-pass table"
+  $PY -u -m acup.out_of_sample pool --results "$R" --workers "$W"     # reactions drawn only from the other matches, seconds
+  $PY -u -m acup.naive_setups --results "$R" --workers "$W"            # keeping to the run and tight marking
+  $PY -u -m acup.lane_block --results "$R" --workers "$W"              # the two lane-blocking rules
+  $PY -u -m acup.naive_setups --results "$R" --drop --workers "$W"     # dropping towards goal
+  $PY -m acup.featured_geometry --results "$R" || echo "the pass of the video (1996435 8_828) is not in this run, figure1.* left out"
+  $PY -m acup.evidence "$R"
+  $PY -m acup.verify table --results "$R"
+  step "M the quoted numbers the main run makes, recomputed from the per-pass table (the rest is listed as needing the full run)"
+  $PY -m acup.verify numbers --main --results "$R"
+  step "done (MAIN_ONLY), figures in $R/evidence/numbers.json"
+  exit 0
+fi
 
 if [ $FULL = 1 ]; then
   step "5 leave-one-match-out parameters and the Ua variants on one pass in five"
@@ -154,6 +179,7 @@ if [ $FULL = 1 ]; then
   ACUP_OFFSIDE_TOL=0 NUMBA_CACHE_DIR="$NT0" $PY -u -m acup.offside_tol --results "$R" --out "$R/robust/offside_tol0" --workers "$W"
   $PY -u -m acup.naive_setups --results "$R" --workers "$W"
   $PY -u -m acup.lane_block --results "$R" --workers "$W"
+  $PY -u -m acup.naive_setups --results "$R" --drop --workers "$W"   # every moved defender a step towards his goal (the rule in docs/preregistrations.md)
   $PY -u -m acup.jitter --results "$R" --workers "$W"
   $PY -u -m acup.reply_orders --results "$R" --workers "$W"
   $PY -u -m acup.reply_orders --results "$R" --robust --workers "$W"   # the robust plan on the same passes
@@ -192,6 +218,14 @@ if [ $FULL = 1 ]; then
     $PY -u -m acup.blend_multistart blend --results "$R" --lam 0.5 --workers "$W"
     $PY -u -m acup.blend_multistart static --results "$R" --lam 0.5 --workers "$W"
   fi
+fi
+
+if [ $FULL = 1 ]; then
+  step "6e the pre-registered real-match checks (docs/preregistrations.md), at the release (H7) and at every second of a possession (H8)"
+  $PY -u -m acup.possession_moments extract --results "$R"   # one scene per second of an attacking-third possession, from the tracking
+  $PY -u -m acup.possession_moments solve --results "$R" --workers "$W"   # the one-defender static and robust spots of the six defenders nearest the ball
+  $PY -u -m acup.real_moments_test --results "$R" --h7
+  $PY -u -m acup.real_moments_test --results "$R" --h8
 fi
 
 step "7 case library and summary tables"

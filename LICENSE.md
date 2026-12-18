@@ -54,9 +54,10 @@ SOFTWARE.
 
 ### three.js, postprocessing and N8AO
 
-The interactive page loads three.js 0.169.0 (github.com/mrdoob/three.js), postprocessing 6.36.4 (github.com/pmndrs/postprocessing) and
-N8AO 1.9.4 (github.com/N8python/n8ao) from cdn.jsdelivr.net when it opens; none of them is copied into this repository. three.js is
-distributed under the following licence.
+The interactive page uses three.js 0.169.0 (github.com/mrdoob/three.js), postprocessing 6.36.4 (github.com/pmndrs/postprocessing) and
+N8AO 1.9.4 (github.com/N8python/n8ao). The three.js files it uses are copied unchanged into web/vendor/three@0.169.0/ with their
+licence file; postprocessing and N8AO are loaded from cdn.jsdelivr.net when the page opens and are not copied into this repository.
+three.js is distributed under the following licence.
 
 The MIT License
 

@@ -56,7 +56,7 @@ Each answers one robustness question; outputs under `results/robust/` (or `resul
 | `offside` | How much of the static plan's gain and of its backfires comes from putting a receiver offside |
 | `offside_tol` | The stored set-ups judged again with another offside tolerance |
 | `static_margin` | A static plan searched with a 1 m offside margin, so it cannot gain from leaving an attacker just offside, judged under the usual rules |
-| `naive_setups` | Two defensive set-ups that this package did not search, judged like the plans |
+| `naive_setups` | Two defensive set-ups that this package did not search, judged like the plans, and with `--drop` a drop-back rule (every moved defender a step towards his goal) |
 | `lane_block` | A coach's rule judged like the plans, block the pass to the most dangerous receiver |
 | `jitter` | The plans when the defenders cannot stand exactly on their spots |
 | `reply_orders` | How much the attackers' reaction depends on the order in which the receivers move (one pass in five, or every pass with --every 1) |
@@ -79,6 +79,8 @@ Each answers one robustness question; outputs under `results/robust/` (or `resul
 | `movement` | Real movement test, is the real defender's position at the moment of the pass closer to the robust optimum R or the static optimum S |
 | `movement_ua` | The real-movement check of acup.movement with the reaction-only plan Ua or the robust plan in place of R |
 | `attacker_reply` | Do real attackers adjust in the direction of the model's best reaction in the second before release |
+| `possession_moments` | One scene per second of every attacking-third possession, with the one-defender static and robust spots of the six defenders nearest the ball |
+| `real_moments_test` | The pre-registered real-match checks (docs/preregistrations.md), does a real defence further from the reply-aware advice concede a shot more often, at the release (H7) and at every second of a possession (H8) |
 | `real_linebreak` | In the real matches, are passes made while a centre-back has stepped up alone, with an attacker on the deepest defender's line, followed by a shot more often (by the ball's place, nine cells) |
 | `variant_judge` | The main model's set-ups (staying put, the static plan, the robust plan) judged without a new search under every danger model variant, on the 341 passes of the variant runs |
 | `detected_robust` | The plan made for real movement and the robust plan when only the players the camera saw at release may move (the 673 passes of that robustness setting) |

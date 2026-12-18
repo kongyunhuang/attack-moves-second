@@ -25,6 +25,8 @@ __pycache__/
 *.nbi
 *.nbc
 build/
+# three.js ships with the page in its own folder layout (web/vendor/three@0.169.0/build/three.module.js)
+!web/vendor/three@0.169.0/build/
 dist/
 *.egg-info/
 results_*/
