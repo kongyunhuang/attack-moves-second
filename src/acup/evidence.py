@@ -1351,6 +1351,32 @@ def main(argv=None):
                    f"{ci(rb['M2_b_RA_minus_b_S_ci'])}{', so the data do not tell the two kinds of advice apart' if rb['M2_b_RA_minus_b_S_ci'][0] < 0 < rb['M2_b_RA_minus_b_S_ci'][1] else ''}.",
                    f"- The secondary label, the ball in the penalty area under the attack's control within 3 s, gives M2 {v['box_3s']['M2_b_RA']:+.3f} {ci(v['box_3s']['M2_b_RA_ci'])}.", '']
         md.append('')
+    lj = _load(R / 'robust' / 'learned_judge' / 'result.json')
+    if lj:   # a danger model learned from real outcomes, checked out of match, then scoring the stored set-ups (acup.learned_judge, H10 of docs/preregistrations.md), keys learned_judge.*
+        num.update(_flat('learned_judge', {k: lj[k] for k in ('gate1', 'gate2', 'moments', 'params', 'n_boot', 'seed') if k in lj}))
+        g1, g2 = lj['gate1'], lj.get('gate2')
+        ci = lambda c, d=3: f'[{c[0]:.{d}f}, {c[1]:.{d}f}]'
+        md += ['## A judge learned from real outcomes (pre-registered, H10)', '',
+               "A gradient-boosted model of lead_to_shot from player and ball positions only, on every second of possession in the 20 matches, each prediction "
+               "from the model fitted without that match (acup.learned_judge, rules in docs/preregistrations.md). Gate 1 asks it to rank shots better than the "
+               "same model on the ball alone, on attacking-third moments; gate 2 scores the stored set-ups of every pass with the model that did not see its match.", '',
+               '| Moments | n | AUC, positions | AUC, ball only | Difference |', '|---|---|---|---|---|']
+        for key, lab in (('attacking_third', 'attacking third'), ('full_pitch', 'whole pitch')):
+            e = g1[key]
+            md.append(f"| {lab} | {e['n']:,} | {e['auc_full']:.3f} {ci(e['auc_full_ci'])} | {e['auc_ball']:.3f} {ci(e['auc_ball_ci'])} | {e['diff']:+.3f} {ci(e['diff_ci'])} |")
+        md += ['', f"Gate 1 {'passed' if g1['passed'] else 'did not pass'}."]
+        if g2:
+            c1, c2 = g2['C1'], g2['C2']; ma, mf = g2['means_after_reply'], g2['means_attack_fixed']
+            md += ['', '| Set-up | Learned danger, attack still | after the stored reply within 3.5 m | worse than staying put after the reply |', '|---|---|---|---|',
+                   f"| staying put | {100 * mf['stay']['mean']:.1f}% | {100 * ma['stay']['mean']:.1f}% | |",
+                   f"| S | {100 * mf['S']['mean']:.1f}% | {100 * ma['S']['mean']:.1f}% | {100 * c2['share_worse_than_stay_S']:.1f}% |",
+                   f"| R | {100 * mf['R']['mean']:.1f}% | {100 * ma['R']['mean']:.1f}% | {100 * c2['share_worse_than_stay_R']:.1f}% |",
+                   f"| robust plan | {100 * mf['B']['mean']:.1f}% | | |", '',
+                   f"Over the {g2['n_passes']:,} passes, R minus S after the reply is {c1['mean_R_minus_S']:+.4f} {ci(c1['ci'], 4)}, and R's share worse than staying put "
+                   f"minus S's is {100 * c2['R_minus_S']:+.1f} points [{100 * c2['ci'][0]:+.1f}, {100 * c2['ci'][1]:+.1f}]; gate 2 {'passed' if g2['passed'] else 'did not pass'}. "
+                   f"The reply is the one the hand-built model chose, stored with the plans, not a reply searched under the learned model.", '']
+        else:
+            md.append('')
     mv = _load(R / 'robust' / 'moved_v0' / 'summary.json')
     if mv:   # the stored plans judged again with the moved defenders standing still
         num.update(_flat('moved_v0', mv))

@@ -8,7 +8,7 @@ https://github.com/user-attachments/assets/cff8e543-85a5-4c6a-bc4b-7f03e23dcbe0
 
 <p align="center"><sub>The project in 43 seconds. With voice-over, our <a href="https://youtu.be/ZdF0hIcs0eg">3-minute video</a>.</sub></p>
 
-<p align="center"><sub>Kongyun Huang and Xudong Yang, Analytics Cup 2.0, defensive positioning, 20 A-League matches</sub></p>
+<p align="center"><sub>Kongyun Huang and Xudong Yang, Analytics Cup 2.0, defensive positioning</sub></p>
 
 ## The problem
 
@@ -27,20 +27,18 @@ Advice **backfires** when, after the same reaction, moving leaves a shot more li
 
 ## One pass
 
-In our [video](https://youtu.be/ZdF0hIcs0eg), standard advice moves Sydney's J. Courtney-Perkins infield. It promises a 24% chance of a shot, if nobody reacts. Adelaide's attackers bend their runs by under a metre. Jovanovic is free and the chance jumps to 55%. Had Sydney stood still, the same kind of reaction would give 43%, so the advice backfired.
-
-Reply-aware advice keeps Courtney-Perkins in the path of the low pass to Jovanovic. After the same kind of reaction it gives 28.5%.
+In our [video](https://youtu.be/ZdF0hIcs0eg), standard advice moves Sydney's J. Courtney-Perkins infield, promising a 24% chance of a shot if nobody reacts. Adelaide's attackers bend their runs by under a metre, Jovanovic is free and the chance jumps to 55%, worse than the 43% of standing still. Reply-aware advice keeps Courtney-Perkins in the path of the low pass to Jovanovic. After the same reaction it gives 28.5%.
 
 ## How we tested it
 
-We froze 3,407 attacking-third passes from 20 matches. Up to six defenders near the ball could each move up to 3.5 m, about a second of running. The passer's four likeliest targets then reacted, two ways.
+We froze 3,407 attacking-third passes from 20 matches. Up to six defenders near the ball could each move up to 3.5 m, a second of running. The passer's four likeliest targets then reacted, two ways.
 
 * **Realistic reaction.** Each attacker drifts off his run by a gap drawn from real receivers on other passes of the same match, whatever the defence does.
 * **Worst case.** Each attacker in turn takes the most dangerous spot within 3.5 m of where he was heading.
 
 Reply-aware advice plans against both equally. We test it on unseen realistic reactions, and again on reactions drawn only from the other 19 matches.
 
-**Chance of a shot** sums, over possible receivers, the chance he is picked times the chance the ball reaches him times how often a shot follows from his spot, building on pitch control (Spearman, 2018; Shaw, 2020) and passing lanes (Cascioli et al., 2025).
+**Chance of a shot** sums, over possible receivers, picked × reached × the shot rate from his spot, building on pitch control (Spearman, 2018; Shaw, 2020) and passing lanes (Cascioli et al., 2025).
 
 ## What we found
 
@@ -59,12 +57,13 @@ If attackers never react, standard advice is ahead (13.8% against 14.4%).
 
 ## Checked against real matches
 
-* **Real passes.** Defenders enter the model through whether the pass arrives. On matches left out, that part separates completed from failed final-third passes with AUC 0.80, against 0.61 from distance alone.
-* **Real possessions.** At every second of attacking-third possession, 7,752 moments, we planned each defender alone against the worst case, as the interactive page does. With the ball in the same area, each metre real defenders stood further from that advice raised the odds of the possession ending in a shot by 27% (95% interval 8% to 49%), beyond their distance to standard advice and to their own runs, and beyond 200 shuffled fake advices (p = 0.005). We wrote the test down beforehand. Planning all six together on a coarser grid pointed the same way but did not beat the fakes (p = 0.11).
+* **Real passes.** Defenders enter the model through whether the pass arrives. On matches left out, that part separates completed from failed final-third passes with AUC 0.80, against 0.61 from distance.
+* **Real possessions.** At each second of attacking-third possession (7,752 moments) we planned each defender alone against the worst case, as the page does. With the ball in the same area, each metre real defenders stood further from that advice raised the odds of the possession ending in a shot by 27% (95% interval 8% to 49%), beyond their distance to standard advice and to their own runs, and beyond 200 shuffled fake advices (p = 0.005). We wrote the test down beforehand. Planning all six together on a coarser grid pointed the same way but did not beat the fakes (p = 0.11).
+* **An independent judge.** A model learned from real outcomes beats ball position at predicting shots in unseen matches (AUC 0.71 against 0.70, final third), and it too rates planning for the worst case safer after the reply.
 
 ## For coaches
 
-When standard advice opened the main threat's passing lane by half a metre or more, 51% of those passes backfired against the worst case; by a metre, 65%; by one and a half, 91%. Reply-aware advice keeps defenders nearer the ball and that lane.
+When standard advice opened the main threat's passing lane by half a metre or more, 51% of those passes backfired against the worst case; by a metre, 65%; by one and a half, 91%. Reply-aware advice stays nearer the ball and that lane.
 
 ## Limits
 
@@ -77,6 +76,7 @@ When standard advice opened the main threat's passing lane by half a metre or mo
 
 * **[The interactive page](https://kongyunhuang.github.io/attack-moves-second-page/)** runs the engine in your browser, bit for bit as in Python.
 * `pip install git+https://github.com/kongyunhuang/attack-moves-second` installs the package.
+* `acup.kloppy_adapter` reads any provider's tracking via kloppy, bit for bit like our loader on SkillCorner data.
 * `stress_test` checks any defensive set-up in seconds, DataBallPy's included, and a tested patch lets DataBallPy plan for the reply (docs/API.md).
 
 ## Reproduce
@@ -91,10 +91,6 @@ WORKERS=8 MAIN_ONLY=1 bash scripts/reproduce.sh     # optional, main result, ~17
 WORKERS=8 bash scripts/reproduce.sh     # optional, everything, ~147 hours
 ```
 
-## Licence and data
+## Licence
 
 MIT licence (LICENSE.md). Data from github.com/SkillCorner/opendata (MIT), body pose from huggingface.co/datasets/SkillCorner/opendata-bodypose.
-
-## References
-
-Spearman (2018), Beyond Expected Goals. Shaw (2020), LaurieOnTracking. Cascioli et al. (2025), Quantifying Off-Ball Defensive Impact through Cover Shadows, Hudl Performance Insights.

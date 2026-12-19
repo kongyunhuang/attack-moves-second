@@ -81,6 +81,7 @@ Each answers one robustness question; outputs under `results/robust/` (or `resul
 | `attacker_reply` | Do real attackers adjust in the direction of the model's best reaction in the second before release |
 | `possession_moments` | One scene per second of every attacking-third possession, with the one-defender static and robust spots of the six defenders nearest the ball |
 | `real_moments_test` | The pre-registered real-match checks (docs/preregistrations.md), does a real defence further from the reply-aware advice concede a shot more often, at the release (H7) and at every second of a possession (H8) |
+| `learned_judge` | A danger model learned from real outcomes (positions only), checked out of match against the ball alone, then scoring the stored set-ups (H10 of docs/preregistrations.md) |
 | `real_linebreak` | In the real matches, are passes made while a centre-back has stepped up alone, with an attacker on the deepest defender's line, followed by a shot more often (by the ball's place, nine cells) |
 | `variant_judge` | The main model's set-ups (staying put, the static plan, the robust plan) judged without a new search under every danger model variant, on the 341 passes of the variant runs |
 | `detected_robust` | The plan made for real movement and the robust plan when only the players the camera saw at release may move (the 673 passes of that robustness setting) |

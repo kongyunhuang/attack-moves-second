@@ -506,10 +506,10 @@ README_TEXT = [
     ('the counts were 42 of 3,407 passes against none', 'headline.real_movement.S_worse', 'count', '42'),
     ('the counts were 42 of 3,407 passes against none', 'headline.n_passes', 'int', '3,407'),
     ('the counts were 42 of 3,407 passes against none', 'headline.real_movement.robust_worse', 'freq', 'none'),
-    ('It promises a 24% chance of a shot', 'figure1.values.static.frozen', 'pct0', '24%'),
-    ('the chance jumps to 55%', 'figure1.values.static.r0_875', 'pct0', '55%'),
-    ('the same kind of reaction would give 43%', 'figure1.values.staying_put.r0_875', 'pct0', '43%'),
-    ('After the same kind of reaction it gives 28.5%', 'figure1.values.robust.r0_875', 'pct1', '28.5%'),
+    ('promising a 24% chance of a shot if nobody reacts', 'figure1.values.static.frozen', 'pct0', '24%'),
+    ('the chance jumps to 55%, worse than the 43% of standing still', 'figure1.values.static.r0_875', 'pct0', '55%'),
+    ('the chance jumps to 55%, worse than the 43% of standing still', 'figure1.values.staying_put.r0_875', 'pct0', '43%'),
+    ('After the same reaction it gives 28.5%', 'figure1.values.robust.r0_875', 'pct1', '28.5%'),
     ('We froze 3,407 attacking-third passes', 'headline.n_passes', 'int', '3,407'),
     ('How often each kind of advice backfires over 3,407 passes', 'headline.n_passes', 'int', '3,407'),
     ('(standing still 20.1%, standard 14.9%, reply-aware 14.3%)', 'headline.real_movement.stay', 'pct1', '20.1%'),
@@ -521,9 +521,11 @@ README_TEXT = [
     ('(13.8% against 14.4%)', 'radius.radii.0.robust', 'pct1', '14.4%'),
     ('each made 40% to 66% of passes worse than standing still', 'naive.3.5.lane_block2_worse', 'pct0', '40%'),
     ('each made 40% to 66% of passes worse than standing still', 'naive.3.5.carry_on_worse', 'pct0', '66%'),
-    ('with AUC 0.80, against 0.61 from distance alone', 'fit.lomo_success.lane.attacking_third.auc', 'f2', '0.80'),
-    ('with AUC 0.80, against 0.61 from distance alone', 'fit.lomo_success.distance.attacking_third.auc', 'f2', '0.61'),
-    ('At every second of attacking-third possession, 7,752 moments', 'real_test.h8.n_passes', 'int', '7,752'),
+    ('with AUC 0.80, against 0.61 from distance.', 'fit.lomo_success.lane.attacking_third.auc', 'f2', '0.80'),
+    ('with AUC 0.80, against 0.61 from distance.', 'fit.lomo_success.distance.attacking_third.auc', 'f2', '0.61'),
+    ('At each second of attacking-third possession (7,752 moments)', 'real_test.h8.n_passes', 'int', '7,752'),
+    ('(AUC 0.71 against 0.70, final third)', 'learned_judge.gate1.attacking_third.auc_full', 'f2', '0.71'),
+    ('(AUC 0.71 against 0.70, final third)', 'learned_judge.gate1.attacking_third.auc_ball', 'f2', '0.70'),
     ('ending in a shot by 27% (95% interval 8% to 49%)', 'real_test.h8.shot.M2_b_RA', 'expm1_pct0', '27%'),
     ('ending in a shot by 27% (95% interval 8% to 49%)', 'real_test.h8.shot.M2_b_RA_ci', 'ci_expm1_pct0', '8% to 49%'),
     ('beyond 200 shuffled fake advices (p = 0.005)', 'real_test.h8.shot.p_perm', 'f3', '0.005'),
@@ -610,6 +612,13 @@ REPORT_TEXT = [
     ('it points the same way (+0.154 per metre, 95% interval +0.010 to +0.299)', 'real_test.h9.shot.M2_b_RA', 'sf3', '+0.154'),
     ('it points the same way (+0.154 per metre, 95% interval +0.010 to +0.299)', 'real_test.h9.shot.M2_b_RA_ci', 'ci_sf3', '+0.010 to +0.299'),
     ('does not beat the fake policies (p = 0.11)', 'real_test.h9.shot.p_perm', 'f2', '0.11'),
+    ('AUC 0.713 against 0.696', 'learned_judge.gate1.attacking_third.auc_full', 'f3', '0.713'),
+    ('AUC 0.713 against 0.696', 'learned_judge.gate1.attacking_third.auc_ball', 'f3', '0.696'),
+    ('the 95% interval of the difference, +0.001 to +0.033, starts', 'learned_judge.gate1.attacking_third.diff_ci', 'ci_sf3', '+0.001 to +0.033'),
+    ('worse than staying put on 40.2% of passes against 44.3%', 'learned_judge.gate2.C2.share_worse_than_stay_R', 'pct1', '40.2%'),
+    ('worse than staying put on 40.2% of passes against 44.3%', 'learned_judge.gate2.C2.share_worse_than_stay_S', 'pct1', '44.3%'),
+    ('difference \u22124.1 points, 95% interval \u22126.1 to \u22122.1', 'learned_judge.gate2.C2.R_minus_S', 'spp1', '\u22124.1'),
+    ('difference \u22124.1 points, 95% interval \u22126.1 to \u22122.1', 'learned_judge.gate2.C2.ci', 'ci_spp1', '\u22126.1 to \u22122.1'),
     ('backfires on at most 0.6% after realistic reactions (static plan up to 4.1%)', 'danger_robust_headline.test.robust_worse_max', 'pct1', '0.6%'),
     ('backfires on at most 0.6% after realistic reactions (static plan up to 4.1%)', 'danger_robust_headline.test.S_worse_max', 'pct1', '4.1%'),
     ('and 2.6% after a worst case within 3.5 m (static plan up to 19.4%)', 'danger_robust_headline.r3_5.robust_worse_max', 'pct1', '2.6%'),
@@ -652,6 +661,10 @@ def _written(N, key, how):
         return f'{100 * math.expm1(v):.0f}%'
     if how == 'ci_expm1_pct0':
         return f'{100 * math.expm1(v[0]):.0f}% to {100 * math.expm1(v[1]):.0f}%'
+    if how == 'spp1':   # a difference of two shares, in points, signed as the text writes it
+        return f'{100 * v:+.1f}'.replace('-', '\u2212')
+    if how == 'ci_spp1':
+        return f"{f'{100 * v[0]:+.1f}'.replace('-', chr(0x2212))} to {f'{100 * v[1]:+.1f}'.replace('-', chr(0x2212))}"
     if how == 'pct1_list':
         return ', '.join(f'{100 * x:.1f}%' for x in v)
     if how == 'cm0':   # metres written in whole centimetres
@@ -731,7 +744,7 @@ NOT_IN_TABLE = [
     ('real passes, on matches left out it separates completed from failed final-third passes with AUC 0.80', 'fit.lomo_success.lane.attacking_third.auc',
      'it fits the success model to every pass outcome, 3,418 final-third passes with the eleven the engine leaves out, which needs the tracking and event data (acup.fit)'),
     ('  0.77 without the pass-line term (docs/METHOD.md)', 'fit.lomo_success.nolane.attacking_third.auc', 'the same'),
-    ('  0.61 from distance alone', 'fit.lomo_success.distance.attacking_third.auc', 'the same'),
+    ('  0.61 from distance', 'fit.lomo_success.distance.attacking_third.auc', 'the same'),
     ('the technical report, real final-third passes with a defender within 1 m of their line', 'lane_rule.data.main.threshold_m',
      'it needs the lane distance of every final-third pass from the players\' places, 3,418 passes with the eleven the engine leaves out, and the success model fitted with each match left out (acup.lane_rule)'),
     ('  were completed 49% of the time', 'lane_rule.data.main.raw_on', 'the same'),
@@ -847,6 +860,16 @@ def _h9_same_way(N):
     return b > 0 and p2 is False and ps is False, f"M2 {b:+.3f}, p {N.get('real_test.h9.shot.p_perm'):.3f}"
 
 
+def _learned_judge(N):
+    """The judge learned from real outcomes (H10) passed both gates: out of match it ranks shots better than the ball alone, the whole
+    interval of the difference above 0, and after the stored reply it rates the plan against the worst case within 3.5 m safer than the
+    static plan on both criteria."""
+    g1, g2, ci = (N.get(f'learned_judge.{k}') for k in ('gate1.passed', 'gate2.passed', 'gate1.attacking_third.diff_ci'))
+    if None in (g1, g2, ci):
+        return None, 'not in numbers.json'
+    return g1 is True and g2 is True and ci[0] > 0, f"AUC difference [{ci[0]:.3f}, {ci[1]:.3f}], R minus S {N.get('learned_judge.gate2.C1.mean_R_minus_S'):+.4f}"
+
+
 def _lane_not_shots(N):
     """The open lane to the main threat is not followed by more shots by the rule fixed beforehand: the three thresholds do not all
     point the same way, or an interval holds 0."""
@@ -895,6 +918,7 @@ CLAIMS = [   # what the README, the technical report and KNOWN_ISSUES.md say in 
     ('README, earlier checks at the moment of the pass found no link to real shots (the pre-registered H7 did not pass)', _h7_null),
     ('README, defenders further from the reply-aware advice conceded more shots (the pre-registered H8 passed both criteria)', _h8_holds),
     ('README, planning all six together pointed the same way but did not beat the fakes (the pre-registered H9)', _h9_same_way),
+    ('README, an independent judge beats ball position and rates planning for the worst case safer after the reply (the pre-registered H10)', _learned_judge),
     ('KNOWN_ISSUES, real receivers lean towards the spot the worst case picks, more than a shuffled control does', _drift_toward_worst),
     ('report, in every role the robust plan moves defenders more towards the ball and nearer the main threat\'s lane', _every_role),
     ('a lane that real passes show matters for completion', _lane_matters),

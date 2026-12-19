@@ -7529,6 +7529,113 @@
  "real_test.h9.robust.leave_one_match_out.by_match.2016236.M2_b_RA": 0.16355656601745308,
  "real_test.h9.robust.leave_one_match_out.by_match.2017461.M1_b_RA": 0.23847752513119744,
  "real_test.h9.robust.leave_one_match_out.by_match.2017461.M2_b_RA": 0.16753105791288375,
+ "learned_judge.gate1.passed": true,
+ "learned_judge.gate1.rule": "attacking-third AUC(full) - AUC(ball only), 95% match bootstrap interval above 0",
+ "learned_judge.gate1.full_pitch.n": 31465,
+ "learned_judge.gate1.full_pitch.positives": 2487,
+ "learned_judge.gate1.full_pitch.auc_full": 0.8533490445436709,
+ "learned_judge.gate1.full_pitch.auc_full_ci": [
+  0.8409518831846204,
+  0.8652995582677735
+ ],
+ "learned_judge.gate1.full_pitch.auc_ball": 0.8297979779899303,
+ "learned_judge.gate1.full_pitch.auc_ball_ci": [
+  0.816655411452767,
+  0.8436472662040211
+ ],
+ "learned_judge.gate1.full_pitch.diff": 0.02355106655374062,
+ "learned_judge.gate1.full_pitch.diff_ci": [
+  0.017395235947594172,
+  0.030261448340244898
+ ],
+ "learned_judge.gate1.attacking_third.n": 7938,
+ "learned_judge.gate1.attacking_third.positives": 1743,
+ "learned_judge.gate1.attacking_third.auc_full": 0.7134175813133775,
+ "learned_judge.gate1.attacking_third.auc_full_ci": [
+  0.6832268583164978,
+  0.744391279146355
+ ],
+ "learned_judge.gate1.attacking_third.auc_ball": 0.6957677823018118,
+ "learned_judge.gate1.attacking_third.auc_ball_ci": [
+  0.6713844685559164,
+  0.7222461994182022
+ ],
+ "learned_judge.gate1.attacking_third.diff": 0.017649799011565714,
+ "learned_judge.gate1.attacking_third.diff_ci": [
+  0.0009056801456536625,
+  0.032604267767471155
+ ],
+ "learned_judge.gate2.passed": true,
+ "learned_judge.gate2.n_passes": 3407,
+ "learned_judge.gate2.C1.mean_R_minus_S": -0.005623735893014443,
+ "learned_judge.gate2.C1.ci": [
+  -0.008604216459768247,
+  -0.0028806080732904963
+ ],
+ "learned_judge.gate2.C1.passed": true,
+ "learned_judge.gate2.C2.share_worse_than_stay_S": 0.4429116524801878,
+ "learned_judge.gate2.C2.share_worse_than_stay_S_ci": [
+  0.4260801466995949,
+  0.45816046272588057
+ ],
+ "learned_judge.gate2.C2.share_worse_than_stay_R": 0.40211329615497504,
+ "learned_judge.gate2.C2.share_worse_than_stay_R_ci": [
+  0.3863629583423736,
+  0.4161367673450763
+ ],
+ "learned_judge.gate2.C2.R_minus_S": -0.04079835632521278,
+ "learned_judge.gate2.C2.ci": [
+  -0.06113832593090238,
+  -0.021346650010561245
+ ],
+ "learned_judge.gate2.C2.passed": true,
+ "learned_judge.gate2.means_after_reply.stay.mean": 0.19501212797417494,
+ "learned_judge.gate2.means_after_reply.stay.ci": [
+  0.18506702032185712,
+  0.2060833744283423
+ ],
+ "learned_judge.gate2.means_after_reply.S.mean": 0.18325246759775518,
+ "learned_judge.gate2.means_after_reply.S.ci": [
+  0.173464843724665,
+  0.19405373192641412
+ ],
+ "learned_judge.gate2.means_after_reply.R.mean": 0.17762873170474075,
+ "learned_judge.gate2.means_after_reply.R.ci": [
+  0.16894264373218,
+  0.18725176030134785
+ ],
+ "learned_judge.gate2.means_attack_fixed.stay.mean": 0.1927796556120346,
+ "learned_judge.gate2.means_attack_fixed.stay.ci": [
+  0.18272228760784193,
+  0.203829692204737
+ ],
+ "learned_judge.gate2.means_attack_fixed.S.mean": 0.1771869935964355,
+ "learned_judge.gate2.means_attack_fixed.S.ci": [
+  0.16787604442156506,
+  0.18766393130442263
+ ],
+ "learned_judge.gate2.means_attack_fixed.R.mean": 0.1764450284149159,
+ "learned_judge.gate2.means_attack_fixed.R.ci": [
+  0.16714683278965364,
+  0.18712346715225103
+ ],
+ "learned_judge.gate2.means_attack_fixed.B.mean": 0.17418635586974293,
+ "learned_judge.gate2.means_attack_fixed.B.ci": [
+  0.16469737135041554,
+  0.18477495162175128
+ ],
+ "learned_judge.gate2.stored_act_mismatches": 0,
+ "learned_judge.gate2.seconds": 4.7,
+ "learned_judge.moments.n": 31465,
+ "learned_judge.moments.attacking_third": 7938,
+ "learned_judge.moments.positives": 2487,
+ "learned_judge.params.max_iter": 300,
+ "learned_judge.params.learning_rate": 0.05,
+ "learned_judge.params.max_leaf_nodes": 31,
+ "learned_judge.params.l2_regularization": 1.0,
+ "learned_judge.params.random_state": 0,
+ "learned_judge.n_boot": 2000,
+ "learned_judge.seed": 0,
  "moved_v0.n_passes": 682,
  "moved_v0.n_moved.S": 5.935483870967742,
  "moved_v0.n_moved.R": 5.916422287390029,

@@ -397,6 +397,26 @@ Around H8, none of it part of the verdict.
 - The secondary label, the ball in the penalty area under the attack's control within 3 s, gives M2 +0.209 [0.052, 0.371].
 
 
+## A judge learned from real outcomes (pre-registered, H10)
+
+A gradient-boosted model of lead_to_shot from player and ball positions only, on every second of possession in the 20 matches, each prediction from the model fitted without that match (acup.learned_judge, rules in docs/preregistrations.md). Gate 1 asks it to rank shots better than the same model on the ball alone, on attacking-third moments; gate 2 scores the stored set-ups of every pass with the model that did not see its match.
+
+| Moments | n | AUC, positions | AUC, ball only | Difference |
+|---|---|---|---|---|
+| attacking third | 7,938 | 0.713 [0.683, 0.744] | 0.696 [0.671, 0.722] | +0.018 [0.001, 0.033] |
+| whole pitch | 31,465 | 0.853 [0.841, 0.865] | 0.830 [0.817, 0.844] | +0.024 [0.017, 0.030] |
+
+Gate 1 passed.
+
+| Set-up | Learned danger, attack still | after the stored reply within 3.5 m | worse than staying put after the reply |
+|---|---|---|---|
+| staying put | 19.3% | 19.5% | |
+| static plan | 17.7% | 18.3% | 44.3% |
+| fixed-reach plan | 17.6% | 17.8% | 40.2% |
+| robust plan | 17.4% | | |
+
+Over the 3,407 passes, fixed-reach plan minus static plan after the reply is -0.0056 [-0.0086, -0.0029], and fixed-reach plan's share worse than staying put minus static plan's is -4.1 points [-6.1, -2.1]; gate 2 passed. The reply is the one the hand-built model chose, stored with the plans, not a reply searched under the learned model.
+
 ## Moved defenders standing still
 
 The stored static plan, fixed-reach plan and reaction-only plan spots judged again with the velocity of every moved defender set to zero, not searched again (682 passes, acup.moved_v0).
