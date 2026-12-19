@@ -58,7 +58,7 @@ If attackers never react, standard advice is ahead (13.8% against 14.4%).
 ## Checked against real matches
 
 * **Real passes.** Defenders enter the model through whether the pass arrives. On matches left out, that part separates completed from failed final-third passes with AUC 0.80, against 0.61 from distance.
-* **Real possessions.** At each second of attacking-third possession (7,752 moments) we planned each defender alone against the worst case, as the page does. With the ball in the same area, each metre real defenders stood further from that advice raised the odds of the possession ending in a shot by 27% (95% interval 8% to 49%), beyond their distance to standard advice and to their own runs, and beyond 200 shuffled fake advices (p = 0.005). We wrote the test down beforehand. Planning all six together on a coarser grid pointed the same way but did not beat the fakes (p = 0.11).
+* **Real possessions.** At each second of attacking-third possession (7,752 moments) we planned each defender alone against the worst case, as the page does. With the ball in the same area, each metre real defenders stood further from that advice raised the odds of the possession ending in a shot by 27% (95% interval 8% to 49%), beyond their distance to standard advice and to their own runs, and beyond 200 shuffled fake advices (p = 0.005). We wrote the test down beforehand. Planning all six together, as in our main results, passed too at full precision (p = 0.005); a coarser first run did not (p = 0.11).
 * **An independent judge.** A model learned from real outcomes beats ball position at predicting shots in unseen matches (AUC 0.71 against 0.70, final third), and it too rates reply-aware advice safer after the reply.
 
 ## For coaches
@@ -88,7 +88,7 @@ python -m acup.verify numbers           # rechecks numbers in seconds
 bash scripts/quickstart.sh              # our video's pass, a few minutes
 python scripts/download_data.py         # optional, 3.2 GB
 WORKERS=8 MAIN_ONLY=1 bash scripts/reproduce.sh     # optional, main result, ~17 hours
-WORKERS=8 bash scripts/reproduce.sh     # optional, everything, ~147 hours
+WORKERS=8 bash scripts/reproduce.sh     # optional, everything, ~155 hours
 ```
 
 ## Licence

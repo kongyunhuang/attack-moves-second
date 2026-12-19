@@ -7529,6 +7529,148 @@
  "real_test.h9.robust.leave_one_match_out.by_match.2016236.M2_b_RA": 0.16355656601745308,
  "real_test.h9.robust.leave_one_match_out.by_match.2017461.M1_b_RA": 0.23847752513119744,
  "real_test.h9.robust.leave_one_match_out.by_match.2017461.M2_b_RA": 0.16753105791288375,
+ "real_test.h9full.shot.M1_b_RA": 0.28120272899989845,
+ "real_test.h9full.shot.M1_b_RA_ci": [
+  0.17757209576713404,
+  0.3982942892652213
+ ],
+ "real_test.h9full.shot.M2_b_RA": 0.20102709906447278,
+ "real_test.h9full.shot.M2_b_S": 0.16705055593884147,
+ "real_test.h9full.shot.M2_b_C": 0.26543911233073414,
+ "real_test.h9full.shot.M2_b_RA_ci": [
+  0.06586739359502056,
+  0.3347169791940636
+ ],
+ "real_test.h9full.shot.boot_ok": [
+  2000,
+  2000
+ ],
+ "real_test.h9full.shot.fake_b_p95": 0.19549635155857537,
+ "real_test.h9full.shot.fake_b_mean": 0.10430013084424013,
+ "real_test.h9full.shot.p_perm": 0.004975124378109453,
+ "real_test.h9full.box_3s.M1_b_RA": 0.3079534643296389,
+ "real_test.h9full.box_3s.M1_b_RA_ci": [
+  0.13475560765077682,
+  0.47906224690614574
+ ],
+ "real_test.h9full.box_3s.M2_b_RA": 0.18125866003995586,
+ "real_test.h9full.box_3s.M2_b_S": 0.2732150938263705,
+ "real_test.h9full.box_3s.M2_b_C": 0.01330312102526179,
+ "real_test.h9full.box_3s.M2_b_RA_ci": [
+  -0.01837665747469913,
+  0.38566034371644925
+ ],
+ "real_test.h9full.box_3s.boot_ok": [
+  2000,
+  2000
+ ],
+ "real_test.h9full.shot_nearest2.M1_b_RA": 0.162231739803574,
+ "real_test.h9full.shot_nearest2.M2": [
+  0.1341789887963247,
+  0.05953636402588932,
+  0.14441371378286644
+ ],
+ "real_test.h9full.n_passes": 7752,
+ "real_test.h9full.n_matches": 20,
+ "real_test.h9full.shot_rate": 0.22123323013415894,
+ "real_test.h9full.mean_d.RA": 2.8402670748238372,
+ "real_test.h9full.mean_d.S": 2.927534075894331,
+ "real_test.h9full.mean_d.C": 1.0660002619566618,
+ "real_test.h9full.P1": true,
+ "real_test.h9full.P2": true,
+ "real_test.h9full.passed": true,
+ "real_test.h9full.robust.quartiles.edges_m": [
+  2.517776760619546,
+  2.8424543031805705,
+  3.171014222302211
+ ],
+ "real_test.h9full.robust.quartiles.shot_rate": [
+  0.21362229102167182,
+  0.21568627450980393,
+  0.22084623323013416,
+  0.2347781217750258
+ ],
+ "real_test.h9full.robust.quartiles.n": [
+  1938,
+  1938,
+  1938,
+  1938
+ ],
+ "real_test.h9full.robust.M2_b_S_ci": [
+  0.03397956639936249,
+  0.3174179077050073
+ ],
+ "real_test.h9full.robust.M2_b_RA_minus_b_S": 0.03397654312563131,
+ "real_test.h9full.robust.M2_b_RA_minus_b_S_ci": [
+  -0.23987717449942314,
+  0.25259036449070843
+ ],
+ "real_test.h9full.robust.M2_b_RA_minus_b_S_boot_mean": 0.030512413343345784,
+ "real_test.h9full.robust.boot_ok": 2000,
+ "real_test.h9full.robust.no_zones.M1_b_RA": 0.08474960068792894,
+ "real_test.h9full.robust.no_zones.M1_b_RA_ci": [
+  -0.018360418579752187,
+  0.19564841382511663
+ ],
+ "real_test.h9full.robust.no_zones.M2_b_RA": 0.006281429252794238,
+ "real_test.h9full.robust.no_zones.M2_b_RA_ci": [
+  -0.13298823047230857,
+  0.12962592545977686
+ ],
+ "real_test.h9full.robust.first_of_possession.n": 3478,
+ "real_test.h9full.robust.first_of_possession.shot_rate": 0.21736630247268546,
+ "real_test.h9full.robust.first_of_possession.M1_b_RA": 0.27485628726901323,
+ "real_test.h9full.robust.first_of_possession.M1_b_RA_se": 0.09187309601874065,
+ "real_test.h9full.robust.first_of_possession.M2_b_RA": 0.20430299334987673,
+ "real_test.h9full.robust.first_of_possession.M2_b_RA_se": 0.10360886466887942,
+ "real_test.h9full.robust.leave_one_match_out.M1_b_RA_range": [
+  0.23738290614608457,
+  0.29920209744751197
+ ],
+ "real_test.h9full.robust.leave_one_match_out.M2_b_RA_range": [
+  0.15435951981379553,
+  0.23798510026585304
+ ],
+ "real_test.h9full.robust.leave_one_match_out.by_match.1874553.M1_b_RA": 0.2756829465073499,
+ "real_test.h9full.robust.leave_one_match_out.by_match.1874553.M2_b_RA": 0.19948018416777427,
+ "real_test.h9full.robust.leave_one_match_out.by_match.1886347.M1_b_RA": 0.2951689778178653,
+ "real_test.h9full.robust.leave_one_match_out.by_match.1886347.M2_b_RA": 0.20968633048857285,
+ "real_test.h9full.robust.leave_one_match_out.by_match.1899585.M1_b_RA": 0.2933104285453733,
+ "real_test.h9full.robust.leave_one_match_out.by_match.1899585.M2_b_RA": 0.22554172601753064,
+ "real_test.h9full.robust.leave_one_match_out.by_match.1925299.M1_b_RA": 0.23738290614608457,
+ "real_test.h9full.robust.leave_one_match_out.by_match.1925299.M2_b_RA": 0.15435951981379553,
+ "real_test.h9full.robust.leave_one_match_out.by_match.1927964.M1_b_RA": 0.2676582231435823,
+ "real_test.h9full.robust.leave_one_match_out.by_match.1927964.M2_b_RA": 0.18874546971426562,
+ "real_test.h9full.robust.leave_one_match_out.by_match.1953632.M1_b_RA": 0.27612683115318815,
+ "real_test.h9full.robust.leave_one_match_out.by_match.1953632.M2_b_RA": 0.200935014466013,
+ "real_test.h9full.robust.leave_one_match_out.by_match.1959846.M1_b_RA": 0.29056826784746925,
+ "real_test.h9full.robust.leave_one_match_out.by_match.1959846.M2_b_RA": 0.19826161823713992,
+ "real_test.h9full.robust.leave_one_match_out.by_match.1986691.M1_b_RA": 0.29920209744751197,
+ "real_test.h9full.robust.leave_one_match_out.by_match.1986691.M2_b_RA": 0.23798510026585304,
+ "real_test.h9full.robust.leave_one_match_out.by_match.1996435.M1_b_RA": 0.2815712723442237,
+ "real_test.h9full.robust.leave_one_match_out.by_match.1996435.M2_b_RA": 0.20668008278079802,
+ "real_test.h9full.robust.leave_one_match_out.by_match.1996436.M1_b_RA": 0.29574221238507165,
+ "real_test.h9full.robust.leave_one_match_out.by_match.1996436.M2_b_RA": 0.20988878817083048,
+ "real_test.h9full.robust.leave_one_match_out.by_match.2006229.M1_b_RA": 0.28893310694496566,
+ "real_test.h9full.robust.leave_one_match_out.by_match.2006229.M2_b_RA": 0.20549879775250227,
+ "real_test.h9full.robust.leave_one_match_out.by_match.2006363.M1_b_RA": 0.2769369928442878,
+ "real_test.h9full.robust.leave_one_match_out.by_match.2006363.M2_b_RA": 0.19472342145620358,
+ "real_test.h9full.robust.leave_one_match_out.by_match.2007448.M1_b_RA": 0.28250698915591527,
+ "real_test.h9full.robust.leave_one_match_out.by_match.2007448.M2_b_RA": 0.19907253615765347,
+ "real_test.h9full.robust.leave_one_match_out.by_match.2007721.M1_b_RA": 0.28097510189028724,
+ "real_test.h9full.robust.leave_one_match_out.by_match.2007721.M2_b_RA": 0.20220549443421026,
+ "real_test.h9full.robust.leave_one_match_out.by_match.2010085.M1_b_RA": 0.28473675917104185,
+ "real_test.h9full.robust.leave_one_match_out.by_match.2010085.M2_b_RA": 0.20785873052460357,
+ "real_test.h9full.robust.leave_one_match_out.by_match.2011166.M1_b_RA": 0.2692850209488002,
+ "real_test.h9full.robust.leave_one_match_out.by_match.2011166.M2_b_RA": 0.18352337785836223,
+ "real_test.h9full.robust.leave_one_match_out.by_match.2013725.M1_b_RA": 0.27541833073104155,
+ "real_test.h9full.robust.leave_one_match_out.by_match.2013725.M2_b_RA": 0.19156486994054447,
+ "real_test.h9full.robust.leave_one_match_out.by_match.2015213.M1_b_RA": 0.27043270217684673,
+ "real_test.h9full.robust.leave_one_match_out.by_match.2015213.M2_b_RA": 0.1912670026116226,
+ "real_test.h9full.robust.leave_one_match_out.by_match.2016236.M1_b_RA": 0.2888532302005149,
+ "real_test.h9full.robust.leave_one_match_out.by_match.2016236.M2_b_RA": 0.21727153066969812,
+ "real_test.h9full.robust.leave_one_match_out.by_match.2017461.M1_b_RA": 0.29194455963145405,
+ "real_test.h9full.robust.leave_one_match_out.by_match.2017461.M2_b_RA": 0.19337555584058247,
  "learned_judge.gate1.passed": true,
  "learned_judge.gate1.rule": "attacking-third AUC(full) - AUC(ball only), 95% match bootstrap interval above 0",
  "learned_judge.gate1.full_pitch.n": 31465,

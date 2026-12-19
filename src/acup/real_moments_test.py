@@ -7,8 +7,11 @@ Two real-match checks, each run exactly as its pre-registration in docs/preregis
   --h8  every whole second of an attacking-third possession (results/robust/moments_h8/moments_h8.jsonl, acup.possession_moments);
         the defenders are the up to six outfield defenders nearest the ball that the camera saw, RA is each one's robust spot from
         acup.engine.solve_single with the others where they stood
-  --h9  the same moments with the joint plans (results/robust/moments_h9/moments_h9.jsonl, acup.possession_moments_joint), the
-        movers of acup.engine solved together, RA the joint plan against the reply within 3.5 m, S the static joint plan
+  --h9  the same moments with the joint plans (results/robust/moments_h9/moments_h9.jsonl, acup.possession_moments_joint --coarse),
+        the movers of acup.engine solved together on 2 m grids, RA the joint plan against the reply within 3.5 m, S the static joint plan
+  --h9full  the same with the joint plans at the resolution of results/engine (results/robust/moments_h9_full/moments_h9_full.jsonl,
+        acup.possession_moments_joint without --coarse), the moments taken in the order of moments_in.jsonl, so that a new run of the
+        solver, which writes them in the order its processes finish, gives the same test
   d_RA  mean distance (m) over those defenders between the real position and RA; d_S the same to the static advice S, d_C to the
         centre c of the reachable disc (where the run was taking him)
   fake  200 fake policies, RA - c turned to the attacking direction and shuffled among all defenders of the same match (seeds 0 to
@@ -25,13 +28,16 @@ without the ball zones; M1 and M2 on the first moment of each possession only (t
 standard errors); M1 and M2 leaving out one match at a time.
 
 Input   results/engine/engine_passes.jsonl, results/passes.jsonl, results/robust/blend_plan/per_pass_lam0.5.jsonl (--h7);
-        results/robust/moments_h8/moments_h8.jsonl (--h8), results/robust/moments_h9/moments_h9.jsonl (--h9)
-Output  results/robust/real_h7/h7_test.json, results/robust/moments_h8/h8_test.json, results/robust/moments_h9/h9_test.json
+        results/robust/moments_h8/moments_h8.jsonl (--h8), results/robust/moments_h9/moments_h9.jsonl (--h9),
+        results/robust/moments_h9_full/moments_h9_full.jsonl and results/robust/moments_h8/moments_in.jsonl (--h9full)
+Output  results/robust/real_h7/h7_test.json, results/robust/moments_h8/h8_test.json, results/robust/moments_h9/h9_test.json,
+        results/robust/moments_h9_full/h9full_test.json
 
 Usage
   PYTHONPATH=src python -u -m acup.real_moments_test --h7
   PYTHONPATH=src python -u -m acup.real_moments_test --h8
   PYTHONPATH=src python -u -m acup.real_moments_test --h9
+  PYTHONPATH=src python -u -m acup.real_moments_test --h9full
 """
 import argparse
 import json
@@ -74,8 +80,11 @@ def rows_h7(R):
     return rows
 
 
-def rows_h8(R, name='moments_h8'):
+def rows_h8(R, name='moments_h8', canonical=False):
     mom = [json.loads(l) for l in open(R / 'robust' / name / f'{name}.jsonl')]
+    if canonical:   # the order of moments_in.jsonl
+        order = {(m['match'], m['frame']): i for i, m in enumerate(map(json.loads, open(R / 'robust' / 'moments_h8' / 'moments_in.jsonl')))}
+        mom.sort(key=lambda e: order[(e['match'], e['frame'])])
     log(f'loaded {len(mom)} moments')
     rows = []   # one per moment with at least one detected defender
     for e in mom:
@@ -219,15 +228,17 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--results', default='results')
     g = ap.add_mutually_exclusive_group(required=True)
-    g.add_argument('--h7', action='store_true'); g.add_argument('--h8', action='store_true'); g.add_argument('--h9', action='store_true')
+    g.add_argument('--h7', action='store_true'); g.add_argument('--h8', action='store_true'); g.add_argument('--h9', action='store_true'); g.add_argument('--h9full', action='store_true')
     a = ap.parse_args()
     R = Path(a.results)
     if a.h7:
         res = test(rows_h7(R), 'completed', False); out = R / 'robust' / 'real_h7' / 'h7_test.json'
     elif a.h8:
         res = test(rows_h8(R), 'box_3s', True); out = R / 'robust' / 'moments_h8' / 'h8_test.json'
-    else:
+    elif a.h9:
         res = test(rows_h8(R, 'moments_h9'), 'box_3s', True); out = R / 'robust' / 'moments_h9' / 'h9_test.json'
+    else:
+        res = test(rows_h8(R, 'moments_h9_full', canonical=True), 'box_3s', True); out = R / 'robust' / 'moments_h9_full' / 'h9full_test.json'
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(res, indent=1))
     log(f'written {out}')

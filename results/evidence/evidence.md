@@ -379,13 +379,14 @@ The last row holds the receivers to their real movement instead of a reply, each
 
 ## Real defenders against the reply-aware advice (pre-registered, H7, H8 and H9)
 
-Does a real defence that stands further from the reply-aware advice concede a shot more often? d_RA is the mean distance from the real positions of the defenders the camera saw to their reply-aware spots, the outcome SkillCorner's lead_to_shot. M1 is a logit on d_RA, the ball's zone (nine cells) and the number of defenders, M2 adds the distances to the static advice and to where the runs were going. P1 asks M2's d_RA coefficient to be above 0 with its interval from resampling the 20 matches (2000 times) above 0, P2 asks M1's to beat 95% of 200 fake policies that shuffle the advice within each match (acup.real_moments_test, rules in docs/preregistrations.md). H7 takes the moved defenders at the release and the robust plan's spots, H8 every second of a possession with each of the six defenders nearest the ball advised alone, H9 the same moments with the six solved together on 2 m grids.
+Does a real defence that stands further from the reply-aware advice concede a shot more often? d_RA is the mean distance from the real positions of the defenders the camera saw to their reply-aware spots, the outcome SkillCorner's lead_to_shot. M1 is a logit on d_RA, the ball's zone (nine cells) and the number of defenders, M2 adds the distances to the static advice and to where the runs were going. P1 asks M2's d_RA coefficient to be above 0 with its interval from resampling the 20 matches (2000 times) above 0, P2 asks M1's to beat 95% of 200 fake policies that shuffle the advice within each match (acup.real_moments_test, rules in docs/preregistrations.md). H7 takes the moved defenders at the release and the robust plan's spots, H8 every second of a possession with each of the six defenders nearest the ball advised alone, H9 the same moments with the six solved together, first on 2 m grids, then at the resolution of results/engine.
 
 | Check | Sample | Shot rate | Mean d_RA (m) | M1 d_RA | M2 d_RA | Fake policies, 95th percentile | p | P1 | P2 | Passed |
 |---|---|---|---|---|---|---|---|---|---|---|
 | H7, at the release | 3,363 passes | 17.5% | 2.88 | +0.020 [-0.169, 0.194] | -0.003 [-0.268, 0.283] | +0.123 | 0.338 | no | no | no |
 | H8, every second of a possession | 7,752 moments | 22.1% | 2.74 | +0.266 [0.117, 0.410] | +0.235 [0.073, 0.400] | +0.198 | 0.005 | yes | yes | yes |
-| H9, every second, the joint plan | 7,752 moments | 22.1% | 2.40 | +0.210 [0.067, 0.361] | +0.154 [0.010, 0.299] | +0.229 | 0.109 | yes | no | no |
+| H9, every second, the joint plan on 2 m grids | 7,752 moments | 22.1% | 2.40 | +0.210 [0.067, 0.361] | +0.154 [0.010, 0.299] | +0.229 | 0.109 | yes | no | no |
+| H9, every second, the joint plan at full resolution | 7,752 moments | 22.1% | 2.84 | +0.281 [0.178, 0.398] | +0.201 [0.066, 0.335] | +0.195 | 0.005 | yes | yes | yes |
 
 Around H8, none of it part of the verdict.
 

@@ -529,7 +529,8 @@ README_TEXT = [
     ('ending in a shot by 27% (95% interval 8% to 49%)', 'real_test.h8.shot.M2_b_RA', 'expm1_pct0', '27%'),
     ('ending in a shot by 27% (95% interval 8% to 49%)', 'real_test.h8.shot.M2_b_RA_ci', 'ci_expm1_pct0', '8% to 49%'),
     ('beyond 200 shuffled fake advices (p = 0.005)', 'real_test.h8.shot.p_perm', 'f3', '0.005'),
-    ('pointed the same way but did not beat the fakes (p = 0.11)', 'real_test.h9.shot.p_perm', 'f2', '0.11'),
+    ('passed too at full precision (p = 0.005)', 'real_test.h9full.shot.p_perm', 'f3', '0.005'),
+    ('a coarser first run did not (p = 0.11)', 'real_test.h9.shot.p_perm', 'f2', '0.11'),
     ('51% of those passes backfired against the worst case', 'mech.lane_rule.main_threat.by_threshold.0.5.backfire_rate', 'pct0', '51%'),
     ('by a metre, 65%', 'mech.lane_rule.main_threat.by_threshold.1.backfire_rate', 'pct0', '65%'),
     ('by one and a half, 91%', 'mech.lane_rule.main_threat.by_threshold.1.5.backfire_rate', 'pct0', '91%'),
@@ -609,9 +610,12 @@ REPORT_TEXT = [
     ('(22.8%, 20.7%, 21.1%, 23.9%)', 'real_test.h8.robust.quartiles.shot_rate', 'pct1_list', '22.8%, 20.7%, 21.1%, 23.9%'),
     ('(difference +0.185 per metre, 95% interval \u22120.105 to +0.469)', 'real_test.h8.robust.M2_b_RA_minus_b_S', 'sf3', '+0.185'),
     ('(difference +0.185 per metre, 95% interval \u22120.105 to +0.469)', 'real_test.h8.robust.M2_b_RA_minus_b_S_ci', 'ci_sf3', '\u22120.105 to +0.469'),
-    ('it points the same way (+0.154 per metre, 95% interval +0.010 to +0.299)', 'real_test.h9.shot.M2_b_RA', 'sf3', '+0.154'),
-    ('it points the same way (+0.154 per metre, 95% interval +0.010 to +0.299)', 'real_test.h9.shot.M2_b_RA_ci', 'ci_sf3', '+0.010 to +0.299'),
+    ('points the same way (+0.154 per metre, 95% interval +0.010 to +0.299)', 'real_test.h9.shot.M2_b_RA', 'sf3', '+0.154'),
+    ('points the same way (+0.154 per metre, 95% interval +0.010 to +0.299)', 'real_test.h9.shot.M2_b_RA_ci', 'ci_sf3', '+0.010 to +0.299'),
     ('does not beat the fake policies (p = 0.11)', 'real_test.h9.shot.p_perm', 'f2', '0.11'),
+    ('with 22% higher odds per metre (95% interval 7% to 40%, p = 0.005)', 'real_test.h9full.shot.M2_b_RA', 'expm1_pct0', '22%'),
+    ('with 22% higher odds per metre (95% interval 7% to 40%, p = 0.005)', 'real_test.h9full.shot.M2_b_RA_ci', 'ci_expm1_pct0', '7% to 40%'),
+    ('with 22% higher odds per metre (95% interval 7% to 40%, p = 0.005)', 'real_test.h9full.shot.p_perm', 'f3', '0.005'),
     ('AUC 0.713 against 0.696', 'learned_judge.gate1.attacking_third.auc_full', 'f3', '0.713'),
     ('AUC 0.713 against 0.696', 'learned_judge.gate1.attacking_third.auc_ball', 'f3', '0.696'),
     ('the 95% interval of the difference, +0.001 to +0.033, starts', 'learned_judge.gate1.attacking_third.diff_ci', 'ci_sf3', '+0.001 to +0.033'),
@@ -772,6 +776,7 @@ NOT_IN_TABLE = [
     ('  each metre further from the advice, 27% higher odds of a shot (95% interval 8% to 49%)', 'real_test.h8.shot.M2_b_RA', 'the same'),
     ('  beyond 200 shuffled fake advices, p = 0.005', 'real_test.h8.shot.p_perm', 'the same'),
     ('  the six planned together on a coarser grid, p = 0.11', 'real_test.h9.shot.p_perm', 'the same'),
+    ('  the six planned together at full precision, p = 0.005', 'real_test.h9full.shot.p_perm', 'the same'),
 ]
 ROLE_GROUPS = ('centre_back', 'full_back', 'defensive_mid', 'wide_mid', 'attacking_mid', 'wide_attacker', 'centre_forward')   # acup.roles.GROUPS
 
@@ -856,12 +861,12 @@ def _h8_holds(N):
 
 
 def _h9_same_way(N):
-    """The joint plan's version (H9) points the same way, M2's coefficient of the distance above 0, but does not beat the fake advices
-    (P2 not met), so it does not pass."""
-    b, p2, ps = (N.get(f'real_test.h9.{k}') for k in ('shot.M2_b_RA', 'P2', 'passed'))
-    if None in (b, p2, ps):
+    """The joint plan's version (H9) passes both criteria at full resolution, and its coarser first run points the same way, M2's
+    coefficient of the distance above 0, but does not beat the fake advices (P2 not met)."""
+    b, p2, ps, pf = (N.get(k) for k in ('real_test.h9.shot.M2_b_RA', 'real_test.h9.P2', 'real_test.h9.passed', 'real_test.h9full.passed'))
+    if None in (b, p2, ps, pf):
         return None, 'not in numbers.json'
-    return b > 0 and p2 is False and ps is False, f"M2 {b:+.3f}, p {N.get('real_test.h9.shot.p_perm'):.3f}"
+    return b > 0 and p2 is False and ps is False and pf is True, f"coarse M2 {b:+.3f}, p {N.get('real_test.h9.shot.p_perm'):.3f}; full p {N.get('real_test.h9full.shot.p_perm'):.3f}"
 
 
 def _learned_judge(N):
@@ -923,7 +928,7 @@ CLAIMS = [   # what the README, the technical report and KNOWN_ISSUES.md say in 
     ('README, no simple rule is safe, each of five makes 40% to 66% of passes worse after the worst case within 3.5 m', _simple_rules),
     ('README, earlier checks at the moment of the pass found no link to real shots (the pre-registered H7 did not pass)', _h7_null),
     ('README, defenders further from the reply-aware advice conceded more shots (the pre-registered H8 passed both criteria)', _h8_holds),
-    ('README, planning all six together pointed the same way but did not beat the fakes (the pre-registered H9)', _h9_same_way),
+    ('README, planning all six together passed at full precision and a coarser first run did not (the pre-registered H9)', _h9_same_way),
     ('README, an independent judge beats ball position and rates reply-aware advice safer after the reply (the pre-registered H10 and H11)', _learned_judge),
     ('KNOWN_ISSUES, real receivers lean towards the spot the worst case picks, more than a shuffled control does', _drift_toward_worst),
     ('report, in every role the robust plan moves defenders more towards the ball and nearer the main threat\'s lane', _every_role),

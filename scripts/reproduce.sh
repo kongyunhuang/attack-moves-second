@@ -50,13 +50,14 @@
 #          6e     every second of the possessions and the two real-match checks     about 0.2 (the moments 2 min with 12 processes on a Mac mini, the checks
 #                 (acup.possession_moments, acup.real_moments_test)                    about 8 min in one process on a laptop)
 #          6e     the judge learned from real outcomes, with the robust plan's replies (acup.learned_judge)   about 0.1 (2 min on a laptop, the replies 11 min with 2 processes)
+#          6e     the joint plans at every second at the resolution of results/engine (H9 run again), not under SKIP_HEAVY   about 7.5 (5.3 with 12 processes on a Mac mini)
 #          7      case library, mechanisms, tables                                  about 0.5
 #          7      DataBallPy's spots on the 341 passes, optional (needs databallpy)   about 0.5 (one process on a laptop)
 #          8      single-defender analysis, its robust plan on every case, page data  about 14 (the robust plan 3.3 with 11 processes on a Mac mini)
 #          9      per-pass table and README figures                                 under 0.1
 #          10     the quoted numbers recomputed from the per-pass table             under 0.1
 #          M      MAIN_ONLY=1 only, reactions from other matches, the simple rules, the pass of the video, the table   about 0.5
-#        about 147 in all; SKIP_HEAVY=1 (no 5b, 6c, 6d, nor acup.moved_v0_search in 6b) about 64; PAGE_ONLY=1 (steps 1, 4, 4b, 6, 7, 8, 9) about 32;
+#        about 155 in all; SKIP_HEAVY=1 (no 5b, 6c, 6d, nor acup.moved_v0_search in 6b) about 64; PAGE_ONLY=1 (steps 1, 4, 4b, 6, 7, 8, 9) about 32;
 #        MAIN_ONLY=1 (steps 1, 4, 4b and M) about 17, the sum of 0.1, 2.9, 8.2, 5.6 and 0.5 as timed above. With the default WORKERS=4 the
 #        parallel steps take about twice as long.
 set -euo pipefail
@@ -229,6 +230,11 @@ if [ $FULL = 1 ]; then
   $PY -u -m acup.real_moments_test --results "$R" --h8
   $PY -u -m acup.possession_moments_joint solve --results "$R" --workers "$W" --coarse   # the same moments with the joint plans, 2 m grids (H9)
   $PY -u -m acup.real_moments_test --results "$R" --h9
+  if [ "${SKIP_HEAVY:-0}" != 1 ]; then   # the joint plans at the resolution of results/engine (H9 run again at the setting first written down)
+    $PY -u -m acup.possession_moments_joint solve --results "$R" --workers "$W" --out "$R/robust/moments_h9_full"
+    mv "$R/robust/moments_h9_full/moments_h9.jsonl" "$R/robust/moments_h9_full/moments_h9_full.jsonl"
+    $PY -u -m acup.real_moments_test --results "$R" --h9full
+  fi
   $PY -u -m acup.learned_judge extract --results "$R" --workers "$W"   # every second of possession, anywhere on the pitch, positions only
   $PY -u -m acup.learned_judge gate1 --results "$R"     # the learned model against the ball alone, each match left out
   $PY -u -m acup.learned_judge gate2 --results "$R"     # the stored set-ups scored by the model that did not see their match

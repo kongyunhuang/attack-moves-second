@@ -1314,8 +1314,8 @@ def main(argv=None):
                   + f" | {_pct(e['S_worse'])} | {_pct(e['Ua_worse'], d=2)} | {_pct(e['robust_worse'], d=2)} |")
         md += ['', "The last row holds the receivers to their real movement instead of a reply, each at the centre of his run plus a real deviation from the other "
                "passes of the same match, the 20 test draws of acup.expected_plan, the same draws as every other real-movement number here.", '']
-    rt = {k: _load(R / 'robust' / sub / f'{k}_test.json') for k, sub in (('h7', 'real_h7'), ('h8', 'moments_h8'), ('h9', 'moments_h9'))}
-    if any(rt.values()):   # the pre-registered real-match checks (docs/preregistrations.md, acup.real_moments_test), keys real_test.h7.*, real_test.h8.* and real_test.h9.*
+    rt = {k: _load(R / 'robust' / sub / f'{k}_test.json') for k, sub in (('h7', 'real_h7'), ('h8', 'moments_h8'), ('h9', 'moments_h9'), ('h9full', 'moments_h9_full'))}
+    if any(rt.values()):   # the pre-registered real-match checks (docs/preregistrations.md, acup.real_moments_test), keys real_test.h7.*, real_test.h8.*, real_test.h9.* and real_test.h9full.*
         for k, v in rt.items():
             if v:
                 num.update(_flat(f'real_test.{k}', v))
@@ -1326,10 +1326,12 @@ def main(argv=None):
                "number of defenders, M2 adds the distances to the static advice and to where the runs were going. P1 asks M2's d_RA coefficient to be above 0 with its "
                "interval from resampling the 20 matches (2000 times) above 0, P2 asks M1's to beat 95% of 200 fake policies that shuffle the advice within each match "
                "(acup.real_moments_test, rules in docs/preregistrations.md). H7 takes the moved defenders at the release and the robust plan's spots, H8 every second of a "
-               "possession with each of the six defenders nearest the ball advised alone, H9 the same moments with the six solved together on 2 m grids.", '',
+               "possession with each of the six defenders nearest the ball advised alone, H9 the same moments with the six solved together, first on 2 m grids, "
+               "then at the resolution of results/engine.", '',
                '| Check | Sample | Shot rate | Mean d_RA (m) | M1 d_RA | M2 d_RA | Fake policies, 95th percentile | p | P1 | P2 | Passed |',
                '|---|---|---|---|---|---|---|---|---|---|---|']
-        for k, lab in (('h7', 'H7, at the release'), ('h8', 'H8, every second of a possession'), ('h9', 'H9, every second, the joint plan')):
+        for k, lab in (('h7', 'H7, at the release'), ('h8', 'H8, every second of a possession'), ('h9', 'H9, every second, the joint plan on 2 m grids'),
+                       ('h9full', 'H9, every second, the joint plan at full resolution')):
             v = rt[k]
             if v:
                 s = v['shot']
