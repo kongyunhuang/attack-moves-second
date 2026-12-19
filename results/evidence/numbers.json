@@ -7636,6 +7636,66 @@
  "learned_judge.params.random_state": 0,
  "learned_judge.n_boot": 2000,
  "learned_judge.seed": 0,
+ "learned_judge.h11.n_passes": 3407,
+ "learned_judge.h11.verdict_rule": "own",
+ "learned_judge.h11.passed": true,
+ "learned_judge.h11.by_rule.own.passed": true,
+ "learned_judge.h11.by_rule.own.D1.mean_B_minus_S": -0.007335379062358512,
+ "learned_judge.h11.by_rule.own.D1.ci": [
+  -0.009612787753652676,
+  -0.004903346860763928
+ ],
+ "learned_judge.h11.by_rule.own.D1.passed": true,
+ "learned_judge.h11.by_rule.own.D2.share_worse_than_stay_S": 0.4429116524801878,
+ "learned_judge.h11.by_rule.own.D2.share_worse_than_stay_B": 0.39829762254182566,
+ "learned_judge.h11.by_rule.own.D2.share_worse_than_stay_B_ci": [
+  0.3852715449608885,
+  0.4110807487712874
+ ],
+ "learned_judge.h11.by_rule.own.D2.B_minus_S": -0.044614029938362165,
+ "learned_judge.h11.by_rule.own.D2.ci": [
+  -0.06110160171094316,
+  -0.027906660296259298
+ ],
+ "learned_judge.h11.by_rule.own.D2.passed": true,
+ "learned_judge.h11.by_rule.own.mean_B_after_reply.mean": 0.1759170885353967,
+ "learned_judge.h11.by_rule.own.mean_B_after_reply.ci": [
+  0.16612119615158083,
+  0.18669653136348924
+ ],
+ "learned_judge.h11.by_rule.larger.passed": true,
+ "learned_judge.h11.by_rule.larger.D1.mean_B_minus_S": -0.008185429153711189,
+ "learned_judge.h11.by_rule.larger.D1.ci": [
+  -0.010523395487436795,
+  -0.0058786324330897715
+ ],
+ "learned_judge.h11.by_rule.larger.D1.passed": true,
+ "learned_judge.h11.by_rule.larger.D2.share_worse_than_stay_S": 0.4429116524801878,
+ "learned_judge.h11.by_rule.larger.D2.share_worse_than_stay_B": 0.38802465512180806,
+ "learned_judge.h11.by_rule.larger.D2.share_worse_than_stay_B_ci": [
+  0.3773477251373551,
+  0.3994233018936901
+ ],
+ "learned_judge.h11.by_rule.larger.D2.B_minus_S": -0.05488699735837976,
+ "learned_judge.h11.by_rule.larger.D2.ci": [
+  -0.07013735164992806,
+  -0.03896626596992595
+ ],
+ "learned_judge.h11.by_rule.larger.D2.passed": true,
+ "learned_judge.h11.by_rule.larger.mean_B_after_reply.mean": 0.17506703844404403,
+ "learned_judge.h11.by_rule.larger.mean_B_after_reply.ci": [
+  0.16563327965953029,
+  0.18553140738824117
+ ],
+ "learned_judge.h11.reply_checks.larger_from_own": 70,
+ "learned_judge.h11.reply_checks.larger_from_fine": 3337,
+ "learned_judge.h11.reply_checks.largest_abs_difference.max_minus_stored": 7.216449660063518e-16,
+ "learned_judge.h11.reply_checks.largest_abs_difference.danger_at_BR_B_minus_stored": 7.216449660063518e-16,
+ "learned_judge.h11.reply_checks.largest_abs_difference.danger_at_BR_B_own_minus_own": 0.0,
+ "learned_judge.h11.reply_checks.tolerance": 1e-12,
+ "learned_judge.h11.reply_checks.exactly_equal.max_minus_stored": 1906,
+ "learned_judge.h11.reply_checks.exactly_equal.danger_at_BR_B_minus_stored": 1906,
+ "learned_judge.h11.reply_checks.exactly_equal.danger_at_BR_B_own_minus_own": 3407,
  "moved_v0.n_passes": 682,
  "moved_v0.n_moved.S": 5.935483870967742,
  "moved_v0.n_moved.R": 5.916422287390029,

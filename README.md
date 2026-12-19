@@ -59,7 +59,7 @@ If attackers never react, standard advice is ahead (13.8% against 14.4%).
 
 * **Real passes.** Defenders enter the model through whether the pass arrives. On matches left out, that part separates completed from failed final-third passes with AUC 0.80, against 0.61 from distance.
 * **Real possessions.** At each second of attacking-third possession (7,752 moments) we planned each defender alone against the worst case, as the page does. With the ball in the same area, each metre real defenders stood further from that advice raised the odds of the possession ending in a shot by 27% (95% interval 8% to 49%), beyond their distance to standard advice and to their own runs, and beyond 200 shuffled fake advices (p = 0.005). We wrote the test down beforehand. Planning all six together on a coarser grid pointed the same way but did not beat the fakes (p = 0.11).
-* **An independent judge.** A model learned from real outcomes beats ball position at predicting shots in unseen matches (AUC 0.71 against 0.70, final third), and it too rates planning for the worst case safer after the reply.
+* **An independent judge.** A model learned from real outcomes beats ball position at predicting shots in unseen matches (AUC 0.71 against 0.70, final third), and it too rates reply-aware advice safer after the reply.
 
 ## For coaches
 

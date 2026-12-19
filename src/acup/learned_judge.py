@@ -63,6 +63,7 @@ N_ATT = 5
 NEAR = 5.0
 FINAL_THIRD = 17.5
 N_BOOT, SEED = 2000, 0
+_M_B = None
 HGB = dict(max_iter=300, learning_rate=0.05, max_leaf_nodes=31, l2_regularization=1.0, random_state=0)
 OUT = Path('results') / 'robust' / 'learned_judge'
 
@@ -380,6 +381,128 @@ def gate2(a):
     print(f'gate 2 {"passed" if result["gate2"]["passed"] else "NOT passed"}; stored act mismatches {n_bad_act}; written to {out}', flush=True)
 
 
+# ---------------------------------------------------------------- H11, the robust plan after its own reply
+
+def _reply_b_init():
+    global _M_B
+    from .danger import load_model
+    _M_B = load_model()
+
+
+def _reply_b_one(arg):
+    """The reply within 3.5 m to the robust plan's spots of one pass, judged as results/robust/blend_plan (acup.multistart.judge_all):
+    the solver's own reply, then the reply on the fine grid, the larger of the two. Returns both sets of reply positions and checks
+    that the hand-built danger at the larger one's positions is the stored by_radius value at 3.5 m, within 1e-12 (the stored spots are
+    rounded to 1e-4 m, which moves the judged values by float noise, as the header of acup.blend_plan says)."""
+    from .converged import JUDGE_DIV, TRUE_RADII, fine_reply, movers, steps
+    from .danger import danger
+    from .engine import Config
+    from .grid_converge import CAP, reply
+    r, e, b = arg
+    cfg = Config()
+    sc, args, dfn, rec, dcx, dcy, rcx, rcy = movers(r, _M_B, cfg)
+    assert [int(sc.def_ids[k]) for k in dfn] == [d['id'] for d in e['defs']]
+    assert [int(sc.att_ids[k]) for k in rec] == [q['id'] for q in e['recs']]
+    att, de = sc.att, sc.def_
+    de[dfn, :2] = np.array(b['spots'])
+    rad = 3.5
+    agx, agy, ox, oy = steps(rad)
+    t_own = np.empty((len(rec), 2)); t_fine = np.empty((len(rec), 2)); st = np.zeros(2, dtype=np.int64)
+    own = reply(att, de, *args, rec, rcx, rcy, agx, agy, cfg.att_rounds, True, ox, oy, rad, CAP, t_own, st)
+    fine = fine_reply(att, de, args, rec, rcx, rcy, rad, cfg.att_rounds, JUDGE_DIV, t_fine, st)
+    big = t_own if own >= fine else t_fine
+    stored = b['by_radius'][list(TRUE_RADII).index(rad)]
+
+    def at(pos):
+        keep = att[rec, :2].copy(); att[rec, :2] = pos; v = float(danger(att, de, *args)); att[rec, :2] = keep; return v
+    v_big, v_own = at(big), at(t_own)
+    return dict(match=e['match'], event_id=e['event_id'], recs=[int(sc.att_ids[k]) for k in rec],
+                BR_B=big.tolist(), BR_B_own=t_own.tolist(), own=float(own), fine=float(fine), larger='own' if own >= fine else 'fine',
+                by_radius_3_5=stored, danger_at_BR_B=v_big, danger_at_BR_B_own=v_own,
+                max_minus_stored=float(max(own, fine)) - stored, danger_at_BR_B_minus_stored=v_big - stored, danger_at_BR_B_own_minus_own=v_own - float(own))
+
+
+REPLY_B_CHECKS = ('max_minus_stored', 'danger_at_BR_B_minus_stored', 'danger_at_BR_B_own_minus_own')
+
+
+def reply_b(a):
+    """BR_B for every pass (results/robust/learned_judge/reply_b.jsonl); stops if any check fails."""
+    res = Path(a.results); out = res / 'robust' / 'learned_judge'
+    recs = {(r['match'], r['event_id']): r for r in map(json.loads, open(res / 'passes.jsonl'))}
+    blend = {(q['match'], q['event_id']): q for q in map(json.loads, open(res / 'robust' / 'blend_plan' / 'per_pass_lam0.5.jsonl'))}
+    eng = [json.loads(l) for l in open(res / 'engine' / 'engine_passes.jsonl')]
+    jobs = [(recs[(e['match'], e['event_id'])], e, blend[(e['match'], e['event_id'])]) for e in eng]
+    t0 = time.time(); rows = []
+    with ProcessPoolExecutor(max_workers=a.workers, initializer=_reply_b_init) as ex:
+        for i, q in enumerate(ex.map(_reply_b_one, jobs, chunksize=8), 1):
+            rows.append(q)
+            if i % 200 == 0 or i == len(jobs):
+                el = time.time() - t0
+                print(f'  {i}/{len(jobs)} passes  {el:.0f} s, about {el / i * (len(jobs) - i):.0f} s left', flush=True)
+    with open(out / 'reply_b.jsonl', 'w') as f:
+        for q in rows:
+            f.write(json.dumps(q) + '\n')
+    bad = [k for k in REPLY_B_CHECKS if max(abs(q[k]) for q in rows) > 1e-12]
+    print(f'{len(rows)} passes; larger reply the solver\'s own on {sum(q["larger"] == "own" for q in rows)}, the fine grid on '
+          f'{sum(q["larger"] == "fine" for q in rows)}; checks {"all hold" if not bad else "FAIL " + ", ".join(bad)}; {time.time() - t0:.0f} s', flush=True)
+    if bad:
+        raise SystemExit('a check failed; H11 is not scored')
+
+
+def h11(a):
+    """D1 and D2 of H11: the robust plan B after its own reply against the static plan S after its reply, scored by the out-of-match
+    models of gate 1 (not refitted). The verdict uses the reply rule of results/engine's stored replies for every set-up
+    (--rule own, the solver's own reply); --rule larger uses the larger of the two replies for B only."""
+    out = Path(a.results) / 'robust' / 'learned_judge'
+    result = json.loads((out / 'result.json').read_text())
+    RB = {(q['match'], q['event_id']): q for q in map(json.loads, open(out / 'reply_b.jsonl'))}
+    worst = {k: max(abs(q[k]) for q in RB.values()) for k in REPLY_B_CHECKS}
+    if any(v > 1e-12 for v in worst.values()):
+        raise SystemExit(f'the reply check does not hold {worst}; H11 is not scored')
+    rows = pass_scenes(a.results)
+    table = []
+    by_match = {}
+    for e, r, ov in rows:
+        by_match.setdefault(e['match'], []).append((e, r, ov))
+    for m, rs in sorted(by_match.items()):
+        mdl = joblib.load(out / 'models' / f'lomo_{m}.joblib')
+        assert mdl['held_out'] == m and m not in mdl['train_matches']
+        F = {s: [] for s in ('stay_reply', 'S_reply', 'B_reply', 'B_reply_larger')}
+        for e, r, ov in rs:
+            q = RB[(e['match'], e['event_id'])]
+            assert q['recs'] == [rq['id'] for rq in e['recs']]
+            for s, key in (('B_reply', 'BR_B_own'), ('B_reply_larger', 'BR_B')):
+                o = dict(ov['B']); o.update({rid: tuple(p) for rid, p in zip(q['recs'], q[key])})
+                F[s].append(scene_features(r['players'], r['ball'], r['sgn'], o))
+            for s in ('stay_reply', 'S_reply'):
+                F[s].append(scene_features(r['players'], r['ball'], r['sgn'], ov[s]))
+        P = {s: mdl['model'].predict_proba(np.array(F[s]))[:, 1] for s in F}
+        for i, (e, r, ov) in enumerate(rs):
+            table.append(dict(match=m, event_id=e['event_id'], model=f'lomo_{m}', **{f'p_{s}': float(P[s][i]) for s in P}))
+    T = pd.DataFrame(table)
+    T.to_csv(out / 'per_pass_scores_h11.csv', index=False)
+    mm = T['match'].to_numpy()
+    ms_b, C = boot_counts(sorted(set(mm.tolist())))
+    wS = (T['p_S_reply'] > T['p_stay_reply']).to_numpy().astype(float)
+    res = {}
+    for name, col in (('own', 'p_B_reply'), ('larger', 'p_B_reply_larger')):
+        d = (T[col] - T['p_S_reply']).to_numpy()
+        wB = (T[col] > T['p_stay_reply']).to_numpy().astype(float)
+        bd, bS, bB = boot_mean(d, mm, ms_b, C), boot_mean(wS, mm, ms_b, C), boot_mean(wB, mm, ms_b, C)
+        D1 = dict(mean_B_minus_S=float(d.mean()), ci=ci(bd), passed=bool(ci(bd)[1] < 0))
+        D2 = dict(share_worse_than_stay_S=float(wS.mean()), share_worse_than_stay_B=float(wB.mean()), share_worse_than_stay_B_ci=ci(bB),
+                  B_minus_S=float(wB.mean() - wS.mean()), ci=ci(bB - bS), passed=bool(ci(bB - bS)[1] < 0))
+        res[name] = dict(passed=bool(D1['passed'] and D2['passed']), D1=D1, D2=D2,
+                         mean_B_after_reply=dict(mean=float(T[col].mean()), ci=ci(boot_mean(T[col].to_numpy(), mm, ms_b, C))))
+    RBs = list(RB.values())
+    result['h11'] = dict(n_passes=int(len(T)), verdict_rule=a.rule, passed=res[a.rule]['passed'], by_rule=res,
+                         reply_checks=dict(larger_from_own=sum(q['larger'] == 'own' for q in RBs), larger_from_fine=sum(q['larger'] == 'fine' for q in RBs),
+                                           largest_abs_difference=worst, tolerance=1e-12,
+                                           exactly_equal={k: sum(q[k] == 0 for q in RBs) for k in REPLY_B_CHECKS}))
+    (out / 'result.json').write_text(json.dumps(result, indent=1))
+    print(json.dumps(result['h11'], indent=1), flush=True)
+
+
 # ---------------------------------------------------------------- independent check
 
 def check(a):
@@ -435,10 +558,11 @@ def check(a):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('step', choices=('extract', 'gate1', 'gate2', 'check'))
+    ap.add_argument('step', choices=('extract', 'gate1', 'gate2', 'check', 'reply_b', 'h11'))
     ap.add_argument('--results', default='results'); ap.add_argument('--workers', type=int, default=6)
+    ap.add_argument('--rule', choices=('own', 'larger'), default='own', help='h11: the reply rule of the verdict for B')
     a = ap.parse_args()
-    dict(extract=extract, gate1=gate1, gate2=gate2, check=check)[a.step](a)
+    dict(extract=extract, gate1=gate1, gate2=gate2, check=check, reply_b=reply_b, h11=h11)[a.step](a)
 
 
 if __name__ == '__main__':

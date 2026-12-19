@@ -49,7 +49,7 @@
 #          6d     the robust plan's multistart, lam 0.25 on every pass              about 4
 #          6e     every second of the possessions and the two real-match checks     about 0.2 (the moments 2 min with 12 processes on a Mac mini, the checks
 #                 (acup.possession_moments, acup.real_moments_test)                    about 8 min in one process on a laptop)
-#          6e     the judge learned from real outcomes (acup.learned_judge)          about 0.03 (2 min on a laptop)
+#          6e     the judge learned from real outcomes, with the robust plan's replies (acup.learned_judge)   about 0.1 (2 min on a laptop, the replies 11 min with 2 processes)
 #          7      case library, mechanisms, tables                                  about 0.5
 #          7      DataBallPy's spots on the 341 passes, optional (needs databallpy)   about 0.5 (one process on a laptop)
 #          8      single-defender analysis, its robust plan on every case, page data  about 14 (the robust plan 3.3 with 11 processes on a Mac mini)
@@ -232,6 +232,8 @@ if [ $FULL = 1 ]; then
   $PY -u -m acup.learned_judge extract --results "$R" --workers "$W"   # every second of possession, anywhere on the pitch, positions only
   $PY -u -m acup.learned_judge gate1 --results "$R"     # the learned model against the ball alone, each match left out
   $PY -u -m acup.learned_judge gate2 --results "$R"     # the stored set-ups scored by the model that did not see their match
+  $PY -u -m acup.learned_judge reply_b --results "$R" --workers "$W"   # the reply within 3.5 m to the robust plan's spots (H11)
+  $PY -u -m acup.learned_judge h11 --results "$R"       # the robust plan after its own reply, scored the same way
 fi
 
 step "7 case library and summary tables"

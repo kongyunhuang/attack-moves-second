@@ -1353,7 +1353,7 @@ def main(argv=None):
         md.append('')
     lj = _load(R / 'robust' / 'learned_judge' / 'result.json')
     if lj:   # a danger model learned from real outcomes, checked out of match, then scoring the stored set-ups (acup.learned_judge, H10 of docs/preregistrations.md), keys learned_judge.*
-        num.update(_flat('learned_judge', {k: lj[k] for k in ('gate1', 'gate2', 'moments', 'params', 'n_boot', 'seed') if k in lj}))
+        num.update(_flat('learned_judge', {k: lj[k] for k in ('gate1', 'gate2', 'moments', 'params', 'n_boot', 'seed', 'h11') if k in lj}))
         g1, g2 = lj['gate1'], lj.get('gate2')
         ci = lambda c, d=3: f'[{c[0]:.{d}f}, {c[1]:.{d}f}]'
         md += ['## A judge learned from real outcomes (pre-registered, H10)', '',
@@ -1371,10 +1371,20 @@ def main(argv=None):
                    f"| staying put | {100 * mf['stay']['mean']:.1f}% | {100 * ma['stay']['mean']:.1f}% | |",
                    f"| S | {100 * mf['S']['mean']:.1f}% | {100 * ma['S']['mean']:.1f}% | {100 * c2['share_worse_than_stay_S']:.1f}% |",
                    f"| R | {100 * mf['R']['mean']:.1f}% | {100 * ma['R']['mean']:.1f}% | {100 * c2['share_worse_than_stay_R']:.1f}% |",
-                   f"| robust plan | {100 * mf['B']['mean']:.1f}% | | |", '',
+                   (f"| robust plan | {100 * mf['B']['mean']:.1f}% | {100 * lj['h11']['by_rule']['own']['mean_B_after_reply']['mean']:.1f}% | "
+                    f"{100 * lj['h11']['by_rule']['own']['D2']['share_worse_than_stay_B']:.1f}% |" if 'h11' in lj else f"| robust plan | {100 * mf['B']['mean']:.1f}% | | |"), '',
                    f"Over the {g2['n_passes']:,} passes, R minus S after the reply is {c1['mean_R_minus_S']:+.4f} {ci(c1['ci'], 4)}, and R's share worse than staying put "
                    f"minus S's is {100 * c2['R_minus_S']:+.1f} points [{100 * c2['ci'][0]:+.1f}, {100 * c2['ci'][1]:+.1f}]; gate 2 {'passed' if g2['passed'] else 'did not pass'}. "
                    f"The reply is the one the hand-built model chose, stored with the plans, not a reply searched under the learned model.", '']
+            h = lj.get('h11')
+            if h:   # H11, the robust plan after the solver's own reply to its spots, against S (acup.learned_judge reply_b and h11)
+                o, lg, rc = h['by_rule']['own'], h['by_rule']['larger'], h['reply_checks']
+                md += [f"H11 scores the robust plan after the solver's own reply to its spots, the reply rule of the stored replies of staying put and S. "
+                       f"B minus S after the reply is {o['D1']['mean_B_minus_S']:+.4f} {ci(o['D1']['ci'], 4)}, and B's share worse than staying put minus S's is "
+                       f"{100 * o['D2']['B_minus_S']:+.1f} points [{100 * o['D2']['ci'][0]:+.1f}, {100 * o['D2']['ci'][1]:+.1f}]; H11 {'passed' if h['passed'] else 'did not pass'}. "
+                       f"With the larger of the two replies for B, not part of the verdict, {lg['D1']['mean_B_minus_S']:+.4f} {ci(lg['D1']['ci'], 4)} and "
+                       f"{100 * lg['D2']['B_minus_S']:+.1f} points [{100 * lg['D2']['ci'][0]:+.1f}, {100 * lg['D2']['ci'][1]:+.1f}]. The stored value at 3.5 m is "
+                       f"recomputed at the stored spots within {max(rc['largest_abs_difference'].values()):.1e}.", '']
         else:
             md.append('')
     mv = _load(R / 'robust' / 'moved_v0' / 'summary.json')

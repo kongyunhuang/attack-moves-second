@@ -413,9 +413,11 @@ Gate 1 passed.
 | staying put | 19.3% | 19.5% | |
 | static plan | 17.7% | 18.3% | 44.3% |
 | fixed-reach plan | 17.6% | 17.8% | 40.2% |
-| robust plan | 17.4% | | |
+| robust plan | 17.4% | 17.6% | 39.8% |
 
 Over the 3,407 passes, fixed-reach plan minus static plan after the reply is -0.0056 [-0.0086, -0.0029], and fixed-reach plan's share worse than staying put minus static plan's is -4.1 points [-6.1, -2.1]; gate 2 passed. The reply is the one the hand-built model chose, stored with the plans, not a reply searched under the learned model.
+
+H11 scores the robust plan after the solver's own reply to its spots, the reply rule of the stored replies of staying put and static plan. B minus static plan after the reply is -0.0073 [-0.0096, -0.0049], and B's share worse than staying put minus static plan's is -4.5 points [-6.1, -2.8]; H11 passed. With the larger of the two replies for B, not part of the verdict, -0.0082 [-0.0105, -0.0059] and -5.5 points [-7.0, -3.9]. The stored value at 3.5 m is recomputed at the stored spots within 7.2e-16.
 
 ## Moved defenders standing still
 

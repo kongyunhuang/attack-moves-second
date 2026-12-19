@@ -619,6 +619,10 @@ REPORT_TEXT = [
     ('worse than staying put on 40.2% of passes against 44.3%', 'learned_judge.gate2.C2.share_worse_than_stay_S', 'pct1', '44.3%'),
     ('difference \u22124.1 points, 95% interval \u22126.1 to \u22122.1', 'learned_judge.gate2.C2.R_minus_S', 'spp1', '\u22124.1'),
     ('difference \u22124.1 points, 95% interval \u22126.1 to \u22122.1', 'learned_judge.gate2.C2.ci', 'ci_spp1', '\u22126.1 to \u22122.1'),
+    ('worse than staying put on 39.8% of passes against 44.3%', 'learned_judge.h11.by_rule.own.D2.share_worse_than_stay_B', 'pct1', '39.8%'),
+    ('worse than staying put on 39.8% of passes against 44.3%', 'learned_judge.h11.by_rule.own.D2.share_worse_than_stay_S', 'pct1', '44.3%'),
+    ('difference \u22124.5 points, 95% interval \u22126.1 to \u22122.8', 'learned_judge.h11.by_rule.own.D2.B_minus_S', 'spp1', '\u22124.5'),
+    ('difference \u22124.5 points, 95% interval \u22126.1 to \u22122.8', 'learned_judge.h11.by_rule.own.D2.ci', 'ci_spp1', '\u22126.1 to \u22122.8'),
     ('backfires on at most 0.6% after realistic reactions (static plan up to 4.1%)', 'danger_robust_headline.test.robust_worse_max', 'pct1', '0.6%'),
     ('backfires on at most 0.6% after realistic reactions (static plan up to 4.1%)', 'danger_robust_headline.test.S_worse_max', 'pct1', '4.1%'),
     ('and 2.6% after a worst case within 3.5 m (static plan up to 19.4%)', 'danger_robust_headline.r3_5.robust_worse_max', 'pct1', '2.6%'),
@@ -864,10 +868,12 @@ def _learned_judge(N):
     """The judge learned from real outcomes (H10) passed both gates: out of match it ranks shots better than the ball alone, the whole
     interval of the difference above 0, and after the stored reply it rates the plan against the worst case within 3.5 m safer than the
     static plan on both criteria."""
-    g1, g2, ci = (N.get(f'learned_judge.{k}') for k in ('gate1.passed', 'gate2.passed', 'gate1.attacking_third.diff_ci'))
-    if None in (g1, g2, ci):
+    g1, g2, ci, d1, d2 = (N.get(f'learned_judge.{k}') for k in ('gate1.passed', 'gate2.passed', 'gate1.attacking_third.diff_ci',
+                                                                 'h11.by_rule.own.D1.passed', 'h11.by_rule.own.D2.passed'))
+    if None in (g1, g2, ci, d1, d2):
         return None, 'not in numbers.json'
-    return g1 is True and g2 is True and ci[0] > 0, f"AUC difference [{ci[0]:.3f}, {ci[1]:.3f}], R minus S {N.get('learned_judge.gate2.C1.mean_R_minus_S'):+.4f}"
+    return (g1 is True and g2 is True and ci[0] > 0 and d1 is True and d2 is True and N.get('learned_judge.h11.verdict_rule') == 'own',
+            f"AUC difference [{ci[0]:.3f}, {ci[1]:.3f}], B minus S after its own reply {N.get('learned_judge.h11.by_rule.own.D1.mean_B_minus_S'):+.4f}")
 
 
 def _lane_not_shots(N):
@@ -918,7 +924,7 @@ CLAIMS = [   # what the README, the technical report and KNOWN_ISSUES.md say in 
     ('README, earlier checks at the moment of the pass found no link to real shots (the pre-registered H7 did not pass)', _h7_null),
     ('README, defenders further from the reply-aware advice conceded more shots (the pre-registered H8 passed both criteria)', _h8_holds),
     ('README, planning all six together pointed the same way but did not beat the fakes (the pre-registered H9)', _h9_same_way),
-    ('README, an independent judge beats ball position and rates planning for the worst case safer after the reply (the pre-registered H10)', _learned_judge),
+    ('README, an independent judge beats ball position and rates reply-aware advice safer after the reply (the pre-registered H10 and H11)', _learned_judge),
     ('KNOWN_ISSUES, real receivers lean towards the spot the worst case picks, more than a shuffled control does', _drift_toward_worst),
     ('report, in every role the robust plan moves defenders more towards the ball and nearer the main threat\'s lane', _every_role),
     ('a lane that real passes show matters for completion', _lane_matters),
