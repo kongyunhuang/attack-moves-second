@@ -488,24 +488,21 @@ QUOTED = [   # standard advice is the static plan (S), reply-aware advice the ro
     ('  standard advice on 42', 'out_of_sample.pool.other_matches.S_worse'),
     ('if attackers never react, standard advice 13.8%', 'radius.radii.0.S'),
     ('  against 14.4%', 'radius.radii.0.robust'),
-    ('for coaches, the main threat\'s lane opened by half a metre, 51% backfired against the worst case', 'mech.lane_rule.main_threat.by_threshold.0.5.backfire_rate'),
-    ('  by a metre, 65%', 'mech.lane_rule.main_threat.by_threshold.1.backfire_rate'),
-    ('  by one and a half, 91%', 'mech.lane_rule.main_threat.by_threshold.1.5.backfire_rate'),
+    ('for coaches, the main threat\'s lane opened by 0.5 m, 51% backfired against the worst case', 'mech.lane_rule.main_threat.by_threshold.0.5.backfire_rate'),
+    ('  by 1 m, 65%', 'mech.lane_rule.main_threat.by_threshold.1.backfire_rate'),
+    ('  by 1.5 m, 91%', 'mech.lane_rule.main_threat.by_threshold.1.5.backfire_rate'),
 ]   # how each number is written in README.md is checked by README_TEXT, how it is written in the figure card by CARDS and render.py
 
 # the numbers as they are written: (a passage of the file, the numbers.json key, how the value is written, the value as written there).
 # Every passage must be in the file word for word, and the value formatted from numbers.json must read as written (_written, _freq_ok).
 # The README's other figures are not results and are not checked here: the video's length (43 seconds, 3 minutes), the data's 20
 # matches (and the other 19 of a pass's match), the reach of 3.5 m, the 200 fake advices of the pre-registered test, the steps of the
-# lane (half a metre, a metre, one and a half) and the running times in the Reproduce block.
+# lane (0.5 m, 1 m, 1.5 m) and the running times in the Reproduce block.
 README_FILE = ROOT / 'README.md'
 README_TEXT = [
-    ('made a shot more likely than standing still on 1 pass in 8', 'radius.radii.3.5.S_worse', 'freq', '1 pass in 8'),
-    ('Advice that plans for the reply, under 1 in 100.', 'radius.radii.3.5.robust_worse', 'freq', 'under 1 in 100'),
-    ('raised the odds of a shot by 27%, with the ball in the same area', 'real_test.h8.shot.M2_b_RA', 'expm1_pct0', '27%'),
-    ('the counts were 42 of 3,407 passes against none', 'headline.real_movement.S_worse', 'count', '42'),
-    ('the counts were 42 of 3,407 passes against none', 'headline.n_passes', 'int', '3,407'),
-    ('the counts were 42 of 3,407 passes against none', 'headline.real_movement.robust_worse', 'freq', 'none'),
+    ('made a shot more likely than standing still on 1 pass in 8 against their most dangerous reply', 'radius.radii.3.5.S_worse', 'freq', '1 pass in 8'),
+    ('Advice that plans for their reply did so on under 1 in 100.', 'radius.radii.3.5.robust_worse', 'freq', 'under 1 in 100'),
+    ('raised the odds of a shot by 27%.', 'real_test.h8.shot.M2_b_RA', 'expm1_pct0', '27%'),
     ('promising a 24% chance of a shot if nobody reacts', 'figure1.values.static.frozen', 'pct0', '24%'),
     ('the chance jumps to 55%, worse than the 43% of standing still', 'figure1.values.static.r0_875', 'pct0', '55%'),
     ('the chance jumps to 55%, worse than the 43% of standing still', 'figure1.values.staying_put.r0_875', 'pct0', '43%'),
@@ -515,8 +512,10 @@ README_TEXT = [
     ('(standing still 20.1%, standard 14.9%, reply-aware 14.3%)', 'headline.real_movement.stay', 'pct1', '20.1%'),
     ('(standing still 20.1%, standard 14.9%, reply-aware 14.3%)', 'headline.real_movement.S', 'pct1', '14.9%'),
     ('(standing still 20.1%, standard 14.9%, reply-aware 14.3%)', 'headline.real_movement.robust', 'pct1', '14.3%'),
-    ('with reactions from other matches, 1 pass against 42', 'out_of_sample.pool.other_matches.B_worse', 'count', '1'),
-    ('with reactions from other matches, 1 pass against 42', 'out_of_sample.pool.other_matches.S_worse', 'count', '42'),
+    ('Reply-aware advice backfired on no pass against unseen reactions', 'headline.real_movement.robust_worse', 'freq', 'no pass'),
+    ('and on 1 with reactions from other matches; standard advice on 42 either way', 'out_of_sample.pool.other_matches.B_worse', 'count', '1'),
+    ('and on 1 with reactions from other matches; standard advice on 42 either way', 'out_of_sample.pool.other_matches.S_worse', 'count', '42'),
+    ('and on 1 with reactions from other matches; standard advice on 42 either way', 'headline.real_movement.S_worse', 'count', '42'),
     ('(13.8% against 14.4%)', 'radius.radii.0.S', 'pct1', '13.8%'),
     ('(13.8% against 14.4%)', 'radius.radii.0.robust', 'pct1', '14.4%'),
     ('each made 40% to 66% of passes worse than standing still', 'naive.3.5.lane_block2_worse', 'pct0', '40%'),
@@ -529,11 +528,11 @@ README_TEXT = [
     ('ending in a shot by 27% (95% interval 8% to 49%)', 'real_test.h8.shot.M2_b_RA', 'expm1_pct0', '27%'),
     ('ending in a shot by 27% (95% interval 8% to 49%)', 'real_test.h8.shot.M2_b_RA_ci', 'ci_expm1_pct0', '8% to 49%'),
     ('beyond 200 shuffled fake advices (p = 0.005)', 'real_test.h8.shot.p_perm', 'f3', '0.005'),
-    ('passed too at full precision (p = 0.005)', 'real_test.h9full.shot.p_perm', 'f3', '0.005'),
-    ('a coarser first run did not (p = 0.11)', 'real_test.h9.shot.p_perm', 'f2', '0.11'),
+    ('as in our main results, passed too (p = 0.005)', 'real_test.h9full.shot.p_perm', 'f3', '0.005'),
+    ('an earlier coarse-grid run did not (p = 0.11)', 'real_test.h9.shot.p_perm', 'f2', '0.11'),
     ('51% of those passes backfired against the worst case', 'mech.lane_rule.main_threat.by_threshold.0.5.backfire_rate', 'pct0', '51%'),
-    ('by a metre, 65%', 'mech.lane_rule.main_threat.by_threshold.1.backfire_rate', 'pct0', '65%'),
-    ('by one and a half, 91%', 'mech.lane_rule.main_threat.by_threshold.1.5.backfire_rate', 'pct0', '91%'),
+    ('by 1 m, 65%', 'mech.lane_rule.main_threat.by_threshold.1.backfire_rate', 'pct0', '65%'),
+    ('by 1.5 m, 91%', 'mech.lane_rule.main_threat.by_threshold.1.5.backfire_rate', 'pct0', '91%'),
 ]
 REPORT_FILE = ROOT / 'tools' / 'report' / 'report.md'   # the text of docs/technical_report.pdf (tools/report/build_report.py)
 REPORT_TEXT = [
@@ -685,11 +684,11 @@ def _written(N, key, how):
 
 
 def _freq_ok(text, p):
-    """Words for a share of passes. Never or none only for 0; under or fewer than 1 in N only below 1/N; 1 in N (or 1 pass in N, with
+    """Words for a share of passes. Never, none or no pass only for 0; under or fewer than 1 in N only below 1/N; 1 in N (or 1 pass in N, with
     or without about) within a quarter of 1/p."""
     t = text.strip().lower().replace('1 pass in', '1 in')
     t = t[len('about '):] if t.startswith('about ') else t
-    if t in ('never', 'none'):
+    if t in ('never', 'none', 'no pass'):
         return p == 0
     m = re.fullmatch(r'(?:under|fewer than) 1 in ([\d,]+)', t)
     if m:
@@ -922,7 +921,7 @@ def _spots_not_carry(N):
 
 CLAIMS = [   # what the README, the technical report and KNOWN_ISSUES.md say in words, checked against numbers.json (their inputs are not in the table)
     ('README, both kinds of advice beat standing still on average, and the averages are close', _both_beat_still),
-    ('README, only reply-aware advice never backfired against realistic reactions', _only_robust_never),
+    ('README, reply-aware advice backfired on no pass against unseen realistic reactions, standard advice on some', _only_robust_never),
     ('README, reply-aware advice keeps defenders nearer the ball and the main threat\'s lane', _on_average_nearer),
     ('README, across passes the model predicts real shots no better than ball position', _no_better_than_ball),
     ('README, no simple rule is safe, each of five makes 40% to 66% of passes worse after the worst case within 3.5 m', _simple_rules),

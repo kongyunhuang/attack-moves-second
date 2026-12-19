@@ -1,6 +1,6 @@
 <h1 align="center">The attack moves second</h1>
 
-<p align="center"><b>Against the attackers' most dangerous reply, standard positioning advice made a shot more likely than standing still on 1 pass in 8. Advice that plans for the reply, under 1 in 100.<br>In real matches, each metre defenders stood further from such advice raised the odds of a shot by 27%, with the ball in the same area.<br>Against realistic reactions, the counts were 42 of 3,407 passes against none.</b></p>
+<p align="center"><b>Positioning advice that assumes the attackers stand still made a shot more likely than standing still on 1 pass in 8 against their most dangerous reply. Advice that plans for their reply did so on under 1 in 100.<br>In real matches, with the ball in the same area, each metre defenders stood further from that advice raised the odds of a shot by 27%.</b></p>
 
 <p align="center"><b><a href="https://kongyunhuang.github.io/attack-moves-second-page/">Try it in your browser, no install</a></b>. Drag a defender and watch the attack react.</p>
 
@@ -49,7 +49,7 @@ Reply-aware advice plans against both equally. We test it on unseen realistic re
 </picture>
 <p align="center"><sub>Figure 1. How often each kind of advice backfires over 3,407 passes, and the average chance of a shot.</sub></p>
 
-**Both kinds of advice beat standing still on average, and the averages are close against realistic reactions (standing still 20.1%, standard 14.9%, reply-aware 14.3%). But only reply-aware advice never backfired; with reactions from other matches, 1 pass against 42.**
+**Both kinds of advice beat standing still on average, and the averages are close against realistic reactions (standing still 20.1%, standard 14.9%, reply-aware 14.3%). Reply-aware advice backfired on no pass against unseen reactions and on 1 with reactions from other matches; standard advice on 42 either way.**
 
 If attackers never react, standard advice is ahead (13.8% against 14.4%).
 
@@ -58,12 +58,12 @@ If attackers never react, standard advice is ahead (13.8% against 14.4%).
 ## Checked against real matches
 
 * **Real passes.** Defenders enter the model through whether the pass arrives. On matches left out, that part separates completed from failed final-third passes with AUC 0.80, against 0.61 from distance.
-* **Real possessions.** At each second of attacking-third possession (7,752 moments) we planned each defender alone against the worst case, as the page does. With the ball in the same area, each metre real defenders stood further from that advice raised the odds of the possession ending in a shot by 27% (95% interval 8% to 49%), beyond their distance to standard advice and to their own runs, and beyond 200 shuffled fake advices (p = 0.005). We wrote the test down beforehand. Planning all six together, as in our main results, passed too at full precision (p = 0.005); a coarser first run did not (p = 0.11).
+* **Real possessions.** At each second of attacking-third possession (7,752 moments) we planned each defender alone against the worst case, as the page does. With the ball in the same area, each metre real defenders stood further from that advice raised the odds of the possession ending in a shot by 27% (95% interval 8% to 49%), beyond their distance to standard advice and to their own runs, and beyond 200 shuffled fake advices (p = 0.005). We wrote the test down beforehand. Planning all six together, as in our main results, passed too (p = 0.005); an earlier coarse-grid run did not (p = 0.11).
 * **An independent judge.** A model learned from real outcomes beats ball position at predicting shots in unseen matches (AUC 0.71 against 0.70, final third), and it too rates reply-aware advice safer after the reply.
 
 ## For coaches
 
-When standard advice opened the main threat's passing lane by half a metre or more, 51% of those passes backfired against the worst case; by a metre, 65%; by one and a half, 91%. Reply-aware advice stays nearer the ball and that lane.
+When standard advice opened the main threat's passing lane by 0.5 m or more, 51% of those passes backfired against the worst case; by 1 m, 65%; by 1.5 m, 91%. Reply-aware advice stays nearer the ball and that lane.
 
 ## Limits
 
